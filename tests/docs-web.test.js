@@ -96,3 +96,38 @@ test('documentation names exact verification commands and honesty boundary', () 
   const guide = read('INSTRUCTABLES_GUIDE.md');
   assert.match(guide, /Passing these computational checks|passing test run is reproducible computational evidence/i);
 });
+
+test('GitHub Pages entrypoint uses local assets, exact social metadata, and a valid RGB PNG card', () => {
+  const html = read('index.html');
+  for (const src of [
+    'src/kinematics.js',
+    'src/config.js',
+    'src/mesh.js',
+    'src/modelMesh.js',
+    'src/stl.js',
+    'src/svg.js',
+    'web/renderer.js',
+    'web/app.js'
+  ]) {
+    assert.match(html, new RegExp('src="' + src.replaceAll('.', '\\.') + '"'));
+    assert.ok(fs.existsSync(path.join(root, src)), src);
+  }
+  assert.match(html, /<link rel="stylesheet" href="web\/styles\.css">/);
+  assert.doesNotMatch(html, /<base\b/);
+  for (const tag of [
+    '<meta property="og:title" content="WaveCamAutomatonLab - Traveling-Wave Camshaft Kit">',
+    '<meta property="og:description" content="Interactive offline parametric studio for an 8-stage traveling-wave camshaft automaton with exact kinematics, printable CAD geometry, and STL/SVG exports.">',
+    '<meta property="og:url" content="https://aariv.xyz/wavecam-automaton-lab/">',
+    '<meta property="og:image" content="https://aariv.xyz/wavecam-automaton-lab/docs/og-preview.png">',
+    '<meta name="twitter:card" content="summary_large_image">',
+    '<meta name="twitter:image" content="https://aariv.xyz/wavecam-automaton-lab/docs/og-preview.png">'
+  ]) {
+    assert.ok(html.includes(tag), tag);
+  }
+  const png = fs.readFileSync(path.join(root, 'docs', 'og-preview.png'));
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.equal(png.readUInt32BE(20), 630);
+  assert.equal(png[24], 8);
+  assert.equal(png[25], 2);
+});

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'none'">
+  <meta name="description" content="Interactive offline parametric studio for an 8-stage traveling-wave camshaft automaton with exact kinematics, printable CAD geometry, and STL/SVG exports.">
+  <meta property="og:title" content="WaveCamAutomatonLab - Traveling-Wave Camshaft Kit">
+  <meta property="og:description" content="Interactive offline parametric studio for an 8-stage traveling-wave camshaft automaton with exact kinematics, printable CAD geometry, and STL/SVG exports.">
+  <meta property="og:url" content="https://aariv.xyz/wavecam-automaton-lab/">
+  <meta property="og:image" content="https://aariv.xyz/wavecam-automaton-lab/docs/og-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://aariv.xyz/wavecam-automaton-lab/docs/og-preview.png">
+  <title>WaveCamAutomatonLab — Parametric Traveling-Wave Camshaft Kinetic Sculpture Kit</title>
+  <link rel="stylesheet" href="web/styles.css">
+</head>
+<body>
+  <header>
+    <h1>WaveCamAutomatonLab</h1>
+    <p>Offline parametric studio for an 8-stage traveling-wave camshaft kinetic sculpture kit: exact kinematics, validated binary STL export, OpenSCAD CAD, and deterministic SVG templates.</p>
+  </header>
+
+  <main>
+    <section class="panel controls" aria-label="wave cam parameters">
+      <h2>Wave and cam parameters</h2>
+      <label>Follower count <input id="stageCount" type="number" min="4" max="9" step="1" value="8"></label>
+      <label>Phase shift (deg/stage) <input id="phaseShiftDeg" type="number" min="5" max="180" step="0.001" value="45"></label>
+      <label>Cam eccentricity e (mm) <input id="camEccentricity" type="number" min="1" max="7" step="0.1" value="4"></label>
+      <label>Cam radius (mm) <input id="camRadius" type="number" min="12" max="24" step="0.1" value="15"></label>
+      <label>Stage pitch (mm) <input id="stagePitch" type="number" min="12" max="24" step="0.5" value="15"></label>
+      <label>Crank speed omega (rad/s) <input id="omega" type="number" min="0.1" max="4" step="0.05" value="1"></label>
+      <label>FDM clearance (mm) <input id="fdmClearance" type="number" min="0.35" step="0.05" value="0.4"></label>
+
+      <h2>Output</h2>
+      <label>Mesh quality <select id="quality"><option value="draft">draft</option><option value="print" selected>print</option><option value="high">high</option></select></label>
+      <label>Animation speed <input id="speed" type="range" min="0" max="2.5" step="0.05" value="1"></label>
+      <div class="buttons">
+        <button id="play">Pause</button>
+        <button id="reset">Reset motion</button>
+        <button id="syncPhase">Use 360°/count</button>
+        <button id="exportSvg">Export SVG templates</button>
+        <button id="exportStl">Export STL kit</button>
+      </div>
+      <p id="status" role="status">Ready. All computation is local.</p>
+    </section>
+
+    <section class="panel canvasPanel">
+      <canvas id="studio" width="960" height="760" aria-label="animated traveling wave camshaft studio canvas"></canvas>
+    </section>
+
+    <section class="panel mathPanel">
+      <h2>Exact kinematic facts</h2>
+      <dl id="mathFacts"></dl>
+      <h2>Model boundary</h2>
+      <p>The discrete follower lift is <code>y_k(θ)=e sin(θ−kΔφ)</code>. Velocity, acceleration, and jerk are exact first, second, and third time derivatives for constant crank speed <code>ω</code>.</p>
+      <p>With stage spacing <code>p</code>, the discrete spatial wave number is <code>k_wave=Δφ/p</code> and phase velocity is exactly <code>v_p=ω/k_wave=ωp/Δφ</code>.</p>
+      <p>The plotted pressure angle is a conservative radial-cam-equivalent measure, bounded by <code>atan(e/(R−e))</code>. An ideal flat face normal to the follower translation has zero geometric pressure angle; the conservative bound is retained to screen slider binding risk.</p>
+      <p>The browser STL generator validates watertight manifold topology, connectedness, finite coordinates, and positive volume. Passing these computational checks is not a claim of physical fabrication or assembly success.</p>
+    </section>
+  </main>
+
+  <script src="src/kinematics.js"></script>
+  <script src="src/config.js"></script>
+  <script src="src/mesh.js"></script>
+  <script src="src/modelMesh.js"></script>
+  <script src="src/stl.js"></script>
+  <script src="src/svg.js"></script>
+  <script src="web/renderer.js"></script>
+  <script src="web/app.js"></script>
+</body>
+</html>
