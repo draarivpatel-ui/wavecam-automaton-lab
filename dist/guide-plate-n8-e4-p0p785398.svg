@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="144.0000mm" height="54.0000mm" viewBox="0 0 144.0000 54.0000">
+  <title>WaveCam housing guide plate template</title>
+  <desc>Deterministic local template. Units are millimetres. Software-generated CAD reference only.</desc>
+  <g fill="none" stroke="#111111" stroke-width="0.2" vector-effect="non-scaling-stroke">
+    <rect x="8.0000" y="8.0000" width="128.0000" height="30.0000"/>
+    <rect x="16.6000" y="18.6000" width="5.8000" height="8.8000"/>
+    <circle cx="19.5000" cy="23.0000" r="0.45"/>
+    <rect x="31.6000" y="18.6000" width="5.8000" height="8.8000"/>
+    <circle cx="34.5000" cy="23.0000" r="0.45"/>
+    <rect x="46.6000" y="18.6000" width="5.8000" height="8.8000"/>
+    <circle cx="49.5000" cy="23.0000" r="0.45"/>
+    <rect x="61.6000" y="18.6000" width="5.8000" height="8.8000"/>
+    <circle cx="64.5000" cy="23.0000" r="0.45"/>
+    <rect x="76.6000" y="18.6000" width="5.8000" height="8.8000"/>
+    <circle cx="79.5000" cy="23.0000" r="0.45"/>
+    <rect x="91.6000" y="18.6000" width="5.8000" height="8.8000"/>
+    <circle cx="94.5000" cy="23.0000" r="0.45"/>
+    <rect x="106.6000" y="18.6000" width="5.8000" height="8.8000"/>
+    <circle cx="109.5000" cy="23.0000" r="0.45"/>
+    <rect x="121.6000" y="18.6000" width="5.8000" height="8.8000"/>
+    <circle cx="124.5000" cy="23.0000" r="0.45"/>
+    <text x="8.0000" y="43.0000" font-size="2.8000" font-family="monospace" fill="#111111" stroke="none">housing guide plate: 8 channels at 15.0000 mm pitch</text>
+  </g>
+</svg>

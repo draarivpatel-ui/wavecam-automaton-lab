@@ -1,0 +1,151 @@
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./kinematics'));
+  else root.WaveCamConfig = factory(root.WaveCamKinematics);
+})(typeof self !== 'undefined' ? self : globalThis, function (kinematics) {
+  'use strict';
+
+  const DEFAULTS = {
+    stageCount: 8,
+    phaseShift: Math.PI / 4,
+    stagePitch: 15,
+    camEccentricity: 4,
+    camRadius: 15,
+    camThickness: 7,
+    shaftRadius: 4,
+    shaftEndExtension: 14,
+    squareDriveLength: 12,
+    squareDriveSize: 5.2,
+    endClearanceX: 8,
+    housingWall: 3,
+    housingDepth: 70,
+    baseThickness: 4,
+    shaftAxisZ: 27,
+    endWallHeight: 62,
+    guidePlateZ: 54,
+    guidePlateThickness: 4,
+    guidePlateDepth: 30,
+    followerThicknessX: 5,
+    followerStemWidthY: 8,
+    followerFootWidthX: 9,
+    followerFootWidthY: 14,
+    followerFootHeight: 5,
+    followerHeight: 60,
+    followerSlotWidthY: 3,
+    followerSlotBottomZ: 12,
+    followerSlotTopZ: 42,
+    followerTopWidthY: 14,
+    followerTopHeight: 8,
+    crankHubLength: 12,
+    crankHubHalfWidth: 9,
+    crankArmThicknessX: 6,
+    crankArmWidthY: 8,
+    crankArmLength: 36,
+    crankGripLength: 24,
+    crankGripWidthY: 10,
+    crankGripHeightZ: 10,
+    omega: 1,
+    fdmClearance: 0.4,
+    structuralWall: 2.4,
+    bedWidth: 180,
+    bedDepth: 180,
+    meshSegments: 64
+  };
+
+  const NUMERIC_KEYS = Object.keys(DEFAULTS);
+
+  function stageCenters(cfg) {
+    const centers = [];
+    for (let k = 0; k < cfg.stageCount; k += 1) centers.push((k - (cfg.stageCount - 1) / 2) * cfg.stagePitch);
+    return centers;
+  }
+
+  function derive(cfg) {
+    cfg.stageCount = Math.round(cfg.stageCount);
+    cfg.meshSegments = Math.round(cfg.meshSegments);
+    cfg.camSpanX = (cfg.stageCount - 1) * cfg.stagePitch + cfg.camThickness;
+    cfg.innerX = cfg.camSpanX + 2 * cfg.endClearanceX;
+    cfg.housingX = cfg.innerX + 2 * cfg.housingWall;
+    cfg.housingY = cfg.housingDepth;
+    cfg.housingZ = cfg.endWallHeight;
+    cfg.shaftLength = cfg.housingX + 2 * cfg.shaftEndExtension;
+    cfg.channelWidthX = cfg.followerThicknessX + 2 * cfg.fdmClearance;
+    cfg.channelWidthY = cfg.followerStemWidthY + 2 * cfg.fdmClearance;
+    cfg.bearingNotchWidth = 2 * (cfg.shaftRadius + cfg.fdmClearance);
+    cfg.crankSocketWidth = cfg.squareDriveSize + 2 * cfg.fdmClearance;
+    cfg.camEmbedment = cfg.camRadius - cfg.shaftRadius - cfg.camEccentricity;
+    cfg.guideWebX = cfg.stageCount > 1 ? cfg.stagePitch - cfg.channelWidthX : Infinity;
+    cfg.guideSideWallY = (cfg.guidePlateDepth - cfg.channelWidthY) / 2;
+    cfg.followerSlotSideWall = (cfg.followerStemWidthY - cfg.followerSlotWidthY) / 2;
+    cfg.crankSocketWall = cfg.crankHubHalfWidth - cfg.crankSocketWidth / 2;
+    cfg.footToGuideClearance = cfg.guidePlateZ - (cfg.shaftAxisZ + cfg.camRadius + cfg.camEccentricity + cfg.followerFootHeight);
+    cfg.stageCenters = stageCenters(cfg);
+    return cfg;
+  }
+
+  function positive(cfg, key) {
+    if (!(cfg[key] > 0)) throw new Error(key + ' must be positive');
+  }
+
+  function validateConfig(cfg) {
+    for (const key of NUMERIC_KEYS) {
+      if (!Number.isFinite(cfg[key])) throw new Error(key + ' must be finite');
+    }
+    if (!Number.isInteger(cfg.stageCount) || cfg.stageCount < 4 || cfg.stageCount > 9) throw new Error('stageCount must be an integer from 4 through 9 for the default 180 mm bed envelope');
+    for (const key of NUMERIC_KEYS) {
+      if (!['omega'].includes(key)) positive(cfg, key);
+    }
+    if (!(cfg.phaseShift > 0 && cfg.phaseShift <= Math.PI)) throw new Error('phaseShift must be in the interval (0, pi] radians');
+    if (!(cfg.omega > 0)) throw new Error('omega must be positive');
+    if (!(cfg.fdmClearance >= 0.35)) throw new Error('fdmClearance must be at least 0.35 mm');
+    if (!(cfg.structuralWall >= 2.4)) throw new Error('structuralWall must be at least 2.4 mm');
+    if (!(cfg.housingWall >= cfg.structuralWall)) throw new Error('housing wall is below the structural minimum');
+    if (!(cfg.baseThickness >= cfg.structuralWall)) throw new Error('base thickness is below the structural minimum');
+    if (!(cfg.guidePlateThickness >= cfg.structuralWall)) throw new Error('guide plate thickness is below the structural minimum');
+    if (!(cfg.camEmbedment >= cfg.structuralWall)) throw new Error('cam embedment around the shaft is below the structural minimum');
+    if (!(cfg.guideWebX >= cfg.structuralWall)) throw new Error('guide-channel x webs are below the structural minimum');
+    if (!(cfg.guideSideWallY >= cfg.structuralWall)) throw new Error('guide-channel y side walls are below the structural minimum');
+    if (!(cfg.followerSlotSideWall >= cfg.structuralWall)) throw new Error('follower slot side walls are below the structural minimum');
+    if (!(cfg.crankSocketWall >= cfg.structuralWall)) throw new Error('crank socket walls are below the structural minimum');
+    if (!(cfg.footToGuideClearance >= cfg.fdmClearance)) throw new Error('follower foot can violate the guide-plate clearance envelope');
+    if (!(cfg.camRadius > cfg.camEccentricity + cfg.shaftRadius)) throw new Error('cam circle must contain the shaft circle with positive material all around');
+    if (!(cfg.squareDriveSize * Math.SQRT1_2 < cfg.shaftRadius)) throw new Error('square drive end must remain inside the round shaft transition');
+    if (!(cfg.followerFootWidthX < cfg.stagePitch)) throw new Error('follower feet must not overlap adjacent stages');
+    if (!(cfg.channelWidthX < cfg.stagePitch)) throw new Error('guide channels overlap adjacent stages');
+    if (!(cfg.housingX <= cfg.bedWidth && cfg.housingY <= cfg.bedDepth)) throw new Error('housing does not fit the configured bed envelope');
+    if (!(cfg.shaftLength <= cfg.bedWidth)) throw new Error('camshaft does not fit the configured bed envelope');
+    const pressure = kinematics.pressureReport(cfg);
+    if (!pressure.pass) throw new Error('conservative pressure-angle bound is not below 30 degrees');
+    cfg.pressureReport = pressure;
+    return cfg;
+  }
+
+  function normalizeConfig(input) {
+    const src = input || {};
+    const cfg = {};
+    for (const key of NUMERIC_KEYS) cfg[key] = src[key] === undefined ? DEFAULTS[key] : Number(src[key]);
+    if (src.phaseShift === undefined && src.stageCount !== undefined) cfg.phaseShift = Math.PI * 2 / Number(src.stageCount);
+    derive(cfg);
+    return validateConfig(cfg);
+  }
+
+  function clearanceReport(cfg) {
+    const checks = [
+      { name: 'FDM clearance', value: cfg.fdmClearance, minimum: 0.35, pass: cfg.fdmClearance >= 0.35 },
+      { name: 'housing wall', value: cfg.housingWall, minimum: cfg.structuralWall, pass: cfg.housingWall >= cfg.structuralWall },
+      { name: 'base thickness', value: cfg.baseThickness, minimum: cfg.structuralWall, pass: cfg.baseThickness >= cfg.structuralWall },
+      { name: 'guide plate thickness', value: cfg.guidePlateThickness, minimum: cfg.structuralWall, pass: cfg.guidePlateThickness >= cfg.structuralWall },
+      { name: 'cam embedment around shaft', value: cfg.camEmbedment, minimum: cfg.structuralWall, pass: cfg.camEmbedment >= cfg.structuralWall },
+      { name: 'guide x web', value: cfg.guideWebX, minimum: cfg.structuralWall, pass: cfg.guideWebX >= cfg.structuralWall },
+      { name: 'guide y side wall', value: cfg.guideSideWallY, minimum: cfg.structuralWall, pass: cfg.guideSideWallY >= cfg.structuralWall },
+      { name: 'follower slot side wall', value: cfg.followerSlotSideWall, minimum: cfg.structuralWall, pass: cfg.followerSlotSideWall >= cfg.structuralWall },
+      { name: 'crank socket wall', value: cfg.crankSocketWall, minimum: cfg.structuralWall, pass: cfg.crankSocketWall >= cfg.structuralWall },
+      { name: 'moving foot-to-guide clearance', value: cfg.footToGuideClearance, minimum: cfg.fdmClearance, pass: cfg.footToGuideClearance >= cfg.fdmClearance },
+      { name: 'housing bed width fit', value: cfg.housingX, maximum: cfg.bedWidth, pass: cfg.housingX <= cfg.bedWidth },
+      { name: 'housing bed depth fit', value: cfg.housingY, maximum: cfg.bedDepth, pass: cfg.housingY <= cfg.bedDepth },
+      { name: 'camshaft bed length fit', value: cfg.shaftLength, maximum: cfg.bedWidth, pass: cfg.shaftLength <= cfg.bedWidth }
+    ];
+    return { pass: checks.every(c => c.pass), checks };
+  }
+
+  return { DEFAULTS, normalizeConfig, validateConfig, clearanceReport, stageCenters, derive };
+});

@@ -1,0 +1,12 @@
+{
+  "name": "wavecam-automaton-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-dependency parametric traveling-wave camshaft kinetic sculpture kit",
+  "scripts": {
+    "test": "node --test",
+    "generate": "node scripts/generate.js",
+    "serve": "node scripts/serve.js"
+  },
+  "license": "UNLICENSED"
+}
