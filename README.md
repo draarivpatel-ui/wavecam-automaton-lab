@@ -12,7 +12,7 @@ It combines:
 - a smooth computational camshaft mesh with 8 eccentric cam stages;
 - slotted reciprocating follower rods with flat contact feet;
 - an open-frame tabletop housing with 8 guide channels and bearing drop-in notches;
-- a square-socket crank handle matched to a square drive end;
+- a square-socket crank handle matched to a square drive end, with a shortened sweep that stays above the tabletop plane in the CAD envelope;
 - exact traveling-wave kinematics, acceleration, jerk, phase velocity, and conservative pressure-angle checks;
 - pure JavaScript binary STL generation with watertight manifold validation;
 - parametric OpenSCAD source;
@@ -59,7 +59,7 @@ node scripts/generate.js --out=dist --stageCount=8 --camEccentricity=4 --phaseSh
 node scripts/generate.js --out=dist --stageCount=7 --camRadius=16 --stagePitch=15 --fdmClearance=0.4
 ```
 
-The configuration is intentionally constrained. The generator rejects FDM clearance below 0.35 mm, structural walls below 2.4 mm, guide-channel webs below the structural minimum, pressure-angle bounds at or above 30 degrees, and parts that exceed the 180 × 180 mm bed envelope.
+The configuration is intentionally constrained. The generator rejects FDM clearance below 0.35 mm, structural walls below 2.4 mm, guide-channel webs below the structural minimum, pressure-angle bounds at or above 30 degrees, crank sweeps that violate the 4 mm tabletop-clearance envelope, and parts that exceed the 180 × 180 mm bed envelope.
 
 ## Outputs
 
@@ -73,7 +73,7 @@ The generator writes four binary STL parts:
 It also writes:
 
 - `follower-rod-*.svg`, `guide-plate-*.svg`, and `crank-template-*.svg` — deterministic vector reference templates;
-- `manifest-*.json` — parameters, kinematic bounds, clearance checks, bounding boxes, mesh statistics, and validation results.
+- `manifest-*.json` — canonically serialized parameters, kinematic bounds, clearance checks, bounding boxes, mesh statistics, and validation results. The committed manifest is regression-tested for byte-for-byte regeneration.
 
 Every STL mesh is checked for finite coordinates, no degenerate triangles, no boundary edges, no non-manifold edge multiplicity, no non-manifold vertex links, one connected component, and positive signed volume. Passing these computational checks is not a claim that a physical print or assembly succeeded.
 
@@ -102,7 +102,7 @@ scad/wavecam_automaton_lab.scad
 
 Set `part` to `assembly`, `camshaft`, `follower`, `housing`, or `crank`. The file uses no external OpenSCAD libraries.
 
-The JavaScript STL generator uses a disclosed ring-lofted camshaft representation and exact rectilinear occupancy booleans for the orthogonal follower, housing, and crank. OpenSCAD uses its own smooth cylinders and CAD booleans. The representations share parameters and intent but are independent computational representations.
+The JavaScript STL generator uses a disclosed ring-lofted camshaft representation and exact rectilinear occupancy booleans for the orthogonal follower, housing, and crank. The OpenSCAD assembly rotates the camshaft and crank by the same 20 degree display pose used to compute follower lift. OpenSCAD uses its own smooth cylinders and CAD booleans. The representations share parameters and intent but are independent computational representations.
 
 ## Repository layout
 

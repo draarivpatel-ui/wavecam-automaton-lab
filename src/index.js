@@ -6,5 +6,6 @@ module.exports = {
   mesh: require('./mesh'),
   modelMesh: require('./modelMesh'),
   stl: require('./stl'),
-  svg: require('./svg')
+  svg: require('./svg'),
+  canonicalJson: require('./canonicalJson')
 };

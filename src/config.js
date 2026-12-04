@@ -39,10 +39,11 @@
     crankHubHalfWidth: 9,
     crankArmThicknessX: 6,
     crankArmWidthY: 8,
-    crankArmLength: 36,
+    crankArmLength: 18,
     crankGripLength: 24,
     crankGripWidthY: 10,
-    crankGripHeightZ: 10,
+    crankGripHeightZ: 8,
+    tabletopClearance: 4,
     omega: 1,
     fdmClearance: 0.4,
     structuralWall: 2.4,
@@ -78,6 +79,12 @@
     cfg.followerSlotSideWall = (cfg.followerStemWidthY - cfg.followerSlotWidthY) / 2;
     cfg.crankSocketWall = cfg.crankHubHalfWidth - cfg.crankSocketWidth / 2;
     cfg.footToGuideClearance = cfg.guidePlateZ - (cfg.shaftAxisZ + cfg.camRadius + cfg.camEccentricity + cfg.followerFootHeight);
+    cfg.crankSweepRadius = Math.max(
+      Math.SQRT2 * cfg.crankHubHalfWidth,
+      Math.hypot(cfg.crankArmLength + 2, cfg.crankArmWidthY / 2),
+      Math.hypot(cfg.crankArmLength + cfg.crankGripHeightZ - 4, cfg.crankGripWidthY / 2)
+    );
+    cfg.crankTabletopClearance = cfg.shaftAxisZ - cfg.crankSweepRadius;
     cfg.stageCenters = stageCenters(cfg);
     return cfg;
   }
@@ -107,6 +114,8 @@
     if (!(cfg.followerSlotSideWall >= cfg.structuralWall)) throw new Error('follower slot side walls are below the structural minimum');
     if (!(cfg.crankSocketWall >= cfg.structuralWall)) throw new Error('crank socket walls are below the structural minimum');
     if (!(cfg.footToGuideClearance >= cfg.fdmClearance)) throw new Error('follower foot can violate the guide-plate clearance envelope');
+    if (!(cfg.crankArmLength + cfg.crankGripHeightZ - 4 > 0)) throw new Error('crank grip radial extent must be positive');
+    if (!(cfg.crankTabletopClearance >= cfg.tabletopClearance)) throw new Error('crank sweep violates the tabletop clearance envelope');
     if (!(cfg.camRadius > cfg.camEccentricity + cfg.shaftRadius)) throw new Error('cam circle must contain the shaft circle with positive material all around');
     if (!(cfg.squareDriveSize * Math.SQRT1_2 < cfg.shaftRadius)) throw new Error('square drive end must remain inside the round shaft transition');
     if (!(cfg.followerFootWidthX < cfg.stagePitch)) throw new Error('follower feet must not overlap adjacent stages');
@@ -140,6 +149,7 @@
       { name: 'follower slot side wall', value: cfg.followerSlotSideWall, minimum: cfg.structuralWall, pass: cfg.followerSlotSideWall >= cfg.structuralWall },
       { name: 'crank socket wall', value: cfg.crankSocketWall, minimum: cfg.structuralWall, pass: cfg.crankSocketWall >= cfg.structuralWall },
       { name: 'moving foot-to-guide clearance', value: cfg.footToGuideClearance, minimum: cfg.fdmClearance, pass: cfg.footToGuideClearance >= cfg.fdmClearance },
+      { name: 'crank tabletop sweep clearance', value: cfg.crankTabletopClearance, minimum: cfg.tabletopClearance, pass: cfg.crankTabletopClearance >= cfg.tabletopClearance },
       { name: 'housing bed width fit', value: cfg.housingX, maximum: cfg.bedWidth, pass: cfg.housingX <= cfg.bedWidth },
       { name: 'housing bed depth fit', value: cfg.housingY, maximum: cfg.bedDepth, pass: cfg.housingY <= cfg.bedDepth },
       { name: 'camshaft bed length fit', value: cfg.shaftLength, maximum: cfg.bedWidth, pass: cfg.shaftLength <= cfg.bedWidth }

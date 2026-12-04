@@ -81,7 +81,7 @@ function main() {
     }
   };
   const manifestFile = 'manifest-' + tag + '.json';
-  fs.writeFileSync(path.join(outDir, manifestFile), JSON.stringify(manifest, null, 2) + '\n');
+  fs.writeFileSync(path.join(outDir, manifestFile), lab.canonicalJson.stringifyCanonical(manifest, 2) + '\n');
   artifacts.manifest = manifestFile;
 
   console.log('Wrote artifacts to ' + outDir);

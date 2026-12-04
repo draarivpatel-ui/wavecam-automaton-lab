@@ -1,67 +1,174 @@
 {
-  "generator": "wavecam automaton lab deterministic local generator",
-  "honesty": "CAD/software artifact only; no physical fabrication, assembly, or contest submission is claimed",
+  "artifacts": {
+    "camshaftStl": "camshaft-n8-e4-p0p785398.stl",
+    "crankHandleStl": "crankHandle-n8-e4-p0p785398.stl",
+    "crankSvg": "crank-template-n8-e4-p0p785398.svg",
+    "followerRodStl": "followerRod-n8-e4-p0p785398.stl",
+    "followerSvg": "follower-rod-n8-e4-p0p785398.svg",
+    "guidePlateSvg": "guide-plate-n8-e4-p0p785398.svg",
+    "housingFrameStl": "housingFrame-n8-e4-p0p785398.stl"
+  },
+  "clearance": {
+    "checks": [
+      {
+        "minimum": 0.35,
+        "name": "FDM clearance",
+        "pass": true,
+        "value": 0.4
+      },
+      {
+        "minimum": 2.4,
+        "name": "housing wall",
+        "pass": true,
+        "value": 3
+      },
+      {
+        "minimum": 2.4,
+        "name": "base thickness",
+        "pass": true,
+        "value": 4
+      },
+      {
+        "minimum": 2.4,
+        "name": "guide plate thickness",
+        "pass": true,
+        "value": 4
+      },
+      {
+        "minimum": 2.4,
+        "name": "cam embedment around shaft",
+        "pass": true,
+        "value": 7
+      },
+      {
+        "minimum": 2.4,
+        "name": "guide x web",
+        "pass": true,
+        "value": 9.2
+      },
+      {
+        "minimum": 2.4,
+        "name": "guide y side wall",
+        "pass": true,
+        "value": 10.6
+      },
+      {
+        "minimum": 2.4,
+        "name": "follower slot side wall",
+        "pass": true,
+        "value": 2.5
+      },
+      {
+        "minimum": 2.4,
+        "name": "crank socket wall",
+        "pass": true,
+        "value": 6
+      },
+      {
+        "minimum": 0.4,
+        "name": "moving foot-to-guide clearance",
+        "pass": true,
+        "value": 3
+      },
+      {
+        "minimum": 4,
+        "name": "crank tabletop sweep clearance",
+        "pass": true,
+        "value": 4.43897165464305
+      },
+      {
+        "maximum": 180,
+        "name": "housing bed width fit",
+        "pass": true,
+        "value": 134
+      },
+      {
+        "maximum": 180,
+        "name": "housing bed depth fit",
+        "pass": true,
+        "value": 70
+      },
+      {
+        "maximum": 180,
+        "name": "camshaft bed length fit",
+        "pass": true,
+        "value": 162
+      }
+    ],
+    "pass": true
+  },
   "configuration": {
-    "stageCount": 8,
-    "phaseShift": 0.7853981633974483,
-    "stagePitch": 15,
-    "camEccentricity": 4,
-    "camRadius": 15,
-    "camThickness": 7,
-    "shaftRadius": 4,
-    "shaftEndExtension": 14,
-    "squareDriveLength": 12,
-    "squareDriveSize": 5.2,
-    "endClearanceX": 8,
-    "housingWall": 3,
-    "housingDepth": 70,
     "baseThickness": 4,
-    "shaftAxisZ": 27,
-    "endWallHeight": 62,
-    "guidePlateZ": 54,
-    "guidePlateThickness": 4,
-    "guidePlateDepth": 30,
-    "followerThicknessX": 5,
-    "followerStemWidthY": 8,
-    "followerFootWidthX": 9,
-    "followerFootWidthY": 14,
-    "followerFootHeight": 5,
-    "followerHeight": 60,
-    "followerSlotWidthY": 3,
-    "followerSlotBottomZ": 12,
-    "followerSlotTopZ": 42,
-    "followerTopWidthY": 14,
-    "followerTopHeight": 8,
-    "crankHubLength": 12,
-    "crankHubHalfWidth": 9,
+    "bearingNotchWidth": 8.8,
+    "bedDepth": 180,
+    "bedWidth": 180,
+    "camEccentricity": 4,
+    "camEmbedment": 7,
+    "camRadius": 15,
+    "camSpanX": 112,
+    "camThickness": 7,
+    "channelWidthX": 5.8,
+    "channelWidthY": 8.8,
+    "crankArmLength": 18,
     "crankArmThicknessX": 6,
     "crankArmWidthY": 8,
-    "crankArmLength": 36,
+    "crankGripHeightZ": 8,
     "crankGripLength": 24,
     "crankGripWidthY": 10,
-    "crankGripHeightZ": 10,
-    "omega": 1,
+    "crankHubHalfWidth": 9,
+    "crankHubLength": 12,
+    "crankSocketWall": 6,
+    "crankSocketWidth": 6,
+    "crankSweepRadius": 22.561028345357,
+    "crankTabletopClearance": 4.43897165464305,
+    "endClearanceX": 8,
+    "endWallHeight": 62,
     "fdmClearance": 0.4,
-    "structuralWall": 2.4,
-    "bedWidth": 180,
-    "bedDepth": 180,
-    "meshSegments": 64,
-    "camSpanX": 112,
-    "innerX": 128,
+    "followerFootHeight": 5,
+    "followerFootWidthX": 9,
+    "followerFootWidthY": 14,
+    "followerHeight": 60,
+    "followerSlotBottomZ": 12,
+    "followerSlotSideWall": 2.5,
+    "followerSlotTopZ": 42,
+    "followerSlotWidthY": 3,
+    "followerStemWidthY": 8,
+    "followerThicknessX": 5,
+    "followerTopHeight": 8,
+    "followerTopWidthY": 14,
+    "footToGuideClearance": 3,
+    "guidePlateDepth": 30,
+    "guidePlateThickness": 4,
+    "guidePlateZ": 54,
+    "guideSideWallY": 10.6,
+    "guideWebX": 9.2,
+    "housingDepth": 70,
+    "housingWall": 3,
     "housingX": 134,
     "housingY": 70,
     "housingZ": 62,
+    "innerX": 128,
+    "meshSegments": 64,
+    "omega": 1,
+    "phaseShift": 0.785398163397448,
+    "pressureReport": {
+      "conservativeDegrees": 19.9831065219,
+      "conservativeRadians": 0.348771003583907,
+      "limitDegrees": 30,
+      "limitRadians": 0.523598775598299,
+      "note": "Conservative radial-cam-equivalent pressure angle; an ideal flat face normal to follower translation has zero geometric pressure angle.",
+      "pass": true,
+      "sampledDegrees": 15.4660071633896,
+      "sampledRadians": 0.269932747138177,
+      "sampledStage": 0,
+      "sampledTheta": 3.41211868764891
+    },
+    "shaftAxisZ": 27,
+    "shaftEndExtension": 14,
     "shaftLength": 162,
-    "channelWidthX": 5.8,
-    "channelWidthY": 8.8,
-    "bearingNotchWidth": 8.8,
-    "crankSocketWidth": 6,
-    "camEmbedment": 7,
-    "guideWebX": 9.2,
-    "guideSideWallY": 10.6,
-    "followerSlotSideWall": 2.5,
-    "crankSocketWall": 6,
-    "footToGuideClearance": 3,
+    "shaftRadius": 4,
+    "squareDriveLength": 12,
+    "squareDriveSize": 5.2,
     "stageCenters": [
       -52.5,
       -37.5,
@@ -72,248 +179,150 @@
       37.5,
       52.5
     ],
-    "pressureReport": {
-      "limitRadians": 0.5235987755982988,
-      "limitDegrees": 30,
-      "conservativeRadians": 0.348771003583907,
-      "conservativeDegrees": 19.98310652189998,
-      "sampledRadians": 0.2699327471381775,
-      "sampledDegrees": 15.466007163389623,
-      "sampledTheta": 6.012659273120464,
-      "sampledStage": 0,
-      "pass": true,
-      "note": "Conservative radial-cam-equivalent pressure angle; an ideal flat face normal to follower translation has zero geometric pressure angle."
-    }
+    "stageCount": 8,
+    "stagePitch": 15,
+    "structuralWall": 2.4,
+    "tabletopClearance": 4
   },
+  "generator": "wavecam automaton lab deterministic local generator",
+  "honesty": "CAD/software artifact only; no physical fabrication, assembly, or contest submission is claimed",
   "kinematics": {
     "equation": "y_k(theta) = e sin(theta - k Delta_phi)",
-    "phaseShift": 0.7853981633974483,
-    "phaseShiftDegrees": 45,
-    "waveNumberRadPerMM": 0.05235987755982988,
-    "phaseVelocityEquation": "v_p = omega / k_wave, with k_wave = Delta_phi / stage spacing",
-    "phaseVelocityMMPerSecond": 19.098593171027442,
-    "phaseVelocityStagesPerSecond": 1.2732395447351628,
-    "maximumSpeedMMPerSecond": 4,
     "maximumAccelerationMMPerSecond2": 4,
     "maximumJerkMMPerSecond3": 4,
+    "maximumSpeedMMPerSecond": 4,
+    "phaseShift": 0.785398163397448,
+    "phaseShiftDegrees": 45,
+    "phaseVelocityEquation": "v_p = omega / k_wave, with k_wave = Delta_phi / stage spacing",
+    "phaseVelocityMMPerSecond": 19.0985931710274,
+    "phaseVelocityStagesPerSecond": 1.27323954473516,
     "pressure": {
-      "limitRadians": 0.5235987755982988,
-      "limitDegrees": 30,
+      "conservativeDegrees": 19.9831065219,
       "conservativeRadians": 0.348771003583907,
-      "conservativeDegrees": 19.98310652189998,
-      "sampledRadians": 0.2699327471381775,
-      "sampledDegrees": 15.466007163389623,
-      "sampledTheta": 6.012659273120464,
-      "sampledStage": 0,
+      "limitDegrees": 30,
+      "limitRadians": 0.523598775598299,
+      "note": "Conservative radial-cam-equivalent pressure angle; an ideal flat face normal to follower translation has zero geometric pressure angle.",
       "pass": true,
-      "note": "Conservative radial-cam-equivalent pressure angle; an ideal flat face normal to follower translation has zero geometric pressure angle."
-    }
-  },
-  "clearance": {
-    "pass": true,
-    "checks": [
-      {
-        "name": "FDM clearance",
-        "value": 0.4,
-        "minimum": 0.35,
-        "pass": true
-      },
-      {
-        "name": "housing wall",
-        "value": 3,
-        "minimum": 2.4,
-        "pass": true
-      },
-      {
-        "name": "base thickness",
-        "value": 4,
-        "minimum": 2.4,
-        "pass": true
-      },
-      {
-        "name": "guide plate thickness",
-        "value": 4,
-        "minimum": 2.4,
-        "pass": true
-      },
-      {
-        "name": "cam embedment around shaft",
-        "value": 7,
-        "minimum": 2.4,
-        "pass": true
-      },
-      {
-        "name": "guide x web",
-        "value": 9.2,
-        "minimum": 2.4,
-        "pass": true
-      },
-      {
-        "name": "guide y side wall",
-        "value": 10.6,
-        "minimum": 2.4,
-        "pass": true
-      },
-      {
-        "name": "follower slot side wall",
-        "value": 2.5,
-        "minimum": 2.4,
-        "pass": true
-      },
-      {
-        "name": "crank socket wall",
-        "value": 6,
-        "minimum": 2.4,
-        "pass": true
-      },
-      {
-        "name": "moving foot-to-guide clearance",
-        "value": 3,
-        "minimum": 0.4,
-        "pass": true
-      },
-      {
-        "name": "housing bed width fit",
-        "value": 134,
-        "maximum": 180,
-        "pass": true
-      },
-      {
-        "name": "housing bed depth fit",
-        "value": 70,
-        "maximum": 180,
-        "pass": true
-      },
-      {
-        "name": "camshaft bed length fit",
-        "value": 162,
-        "maximum": 180,
-        "pass": true
-      }
-    ]
-  },
-  "artifacts": {
-    "camshaftStl": "camshaft-n8-e4-p0p785398.stl",
-    "followerRodStl": "followerRod-n8-e4-p0p785398.stl",
-    "housingFrameStl": "housingFrame-n8-e4-p0p785398.stl",
-    "crankHandleStl": "crankHandle-n8-e4-p0p785398.stl",
-    "followerSvg": "follower-rod-n8-e4-p0p785398.svg",
-    "guidePlateSvg": "guide-plate-n8-e4-p0p785398.svg",
-    "crankSvg": "crank-template-n8-e4-p0p785398.svg"
+      "sampledDegrees": 15.4660071633896,
+      "sampledRadians": 0.269932747138177,
+      "sampledStage": 0,
+      "sampledTheta": 3.41211868764891
+    },
+    "waveNumberRadPerMM": 0.0523598775598299
   },
   "validation": {
     "parts": [
       {
-        "name": "camshaft",
-        "pass": true,
-        "errors": [],
-        "warnings": [],
-        "stats": {
-          "vertices": 2306,
-          "triangles": 4608,
-          "edges": 6912,
-          "boundaryEdges": 0,
-          "nonmanifoldEdges": 0,
-          "nonmanifoldVertices": 0,
-          "orientationMismatches": 0,
-          "connectedComponents": 1,
-          "volume": 44562.35991065988
-        },
         "bounds": {
-          "minX": -81,
           "maxX": 81,
-          "minY": -19,
           "maxY": 19,
-          "minZ": -19,
           "maxZ": 19,
+          "minX": -81,
+          "minY": -19,
+          "minZ": -19,
           "sizeX": 162,
           "sizeY": 38,
           "sizeZ": 38
-        }
-      },
-      {
-        "name": "followerRod",
-        "pass": true,
+        },
         "errors": [],
-        "warnings": [],
+        "name": "camshaft",
+        "pass": true,
         "stats": {
-          "vertices": 144,
-          "triangles": 288,
-          "edges": 432,
           "boundaryEdges": 0,
+          "connectedComponents": 1,
+          "edges": 6912,
           "nonmanifoldEdges": 0,
           "nonmanifoldVertices": 0,
           "orientationMismatches": 0,
-          "connectedComponents": 1,
-          "volume": 2620.000000000002
+          "triangles": 4608,
+          "vertices": 2306,
+          "volume": 44562.3599106598
         },
+        "warnings": []
+      },
+      {
         "bounds": {
-          "minX": -4.5,
           "maxX": 4.5,
-          "minY": -7,
           "maxY": 7,
-          "minZ": 0,
           "maxZ": 60,
+          "minX": -4.5,
+          "minY": -7,
+          "minZ": 0,
           "sizeX": 9,
           "sizeY": 14,
           "sizeZ": 60
-        }
-      },
-      {
-        "name": "housingFrame",
-        "pass": true,
+        },
         "errors": [],
-        "warnings": [],
+        "name": "followerRod",
+        "pass": true,
         "stats": {
-          "vertices": 1288,
-          "triangles": 2616,
-          "edges": 3924,
           "boundaryEdges": 0,
+          "connectedComponents": 1,
+          "edges": 432,
           "nonmanifoldEdges": 0,
           "nonmanifoldVertices": 0,
           "orientationMismatches": 0,
-          "connectedComponents": 1,
-          "volume": 84292.47999999975
+          "triangles": 288,
+          "vertices": 144,
+          "volume": 2620
         },
+        "warnings": []
+      },
+      {
         "bounds": {
-          "minX": -67,
           "maxX": 67,
-          "minY": -35,
           "maxY": 35,
-          "minZ": 0,
           "maxZ": 62,
+          "minX": -67,
+          "minY": -35,
+          "minZ": 0,
           "sizeX": 134,
           "sizeY": 70,
           "sizeZ": 62
-        }
-      },
-      {
-        "name": "crankHandle",
-        "pass": true,
+        },
         "errors": [],
-        "warnings": [],
+        "name": "housingFrame",
+        "pass": true,
         "stats": {
-          "vertices": 240,
-          "triangles": 480,
-          "edges": 720,
           "boundaryEdges": 0,
+          "connectedComponents": 1,
+          "edges": 3924,
           "nonmanifoldEdges": 0,
           "nonmanifoldVertices": 0,
           "orientationMismatches": 0,
-          "connectedComponents": 1,
-          "volume": 7151.999999999999
+          "triangles": 2616,
+          "vertices": 1288,
+          "volume": 84292.4799999997
         },
+        "warnings": []
+      },
+      {
         "bounds": {
-          "minX": 0,
           "maxX": 30,
-          "minY": -9,
           "maxY": 9,
+          "maxZ": 22,
+          "minX": 0,
+          "minY": -9,
           "minZ": -9,
-          "maxZ": 42,
           "sizeX": 30,
           "sizeY": 18,
-          "sizeZ": 51
-        }
+          "sizeZ": 31
+        },
+        "errors": [],
+        "name": "crankHandle",
+        "pass": true,
+        "stats": {
+          "boundaryEdges": 0,
+          "connectedComponents": 1,
+          "edges": 720,
+          "nonmanifoldEdges": 0,
+          "nonmanifoldVertices": 0,
+          "orientationMismatches": 0,
+          "triangles": 480,
+          "vertices": 240,
+          "volume": 5808
+        },
+        "warnings": []
       }
     ],
     "pass": true

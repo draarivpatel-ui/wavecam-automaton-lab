@@ -36,10 +36,10 @@ crank_hub_length = 12;
 crank_hub_half_width = 9;
 crank_arm_thickness_x = 6;
 crank_arm_width_y = 8;
-crank_arm_length = 36;
+crank_arm_length = 18;
 crank_grip_length = 24;
 crank_grip_width_y = 10;
-crank_grip_height_z = 10;
+crank_grip_height_z = 8;
 omega_deg = 20; // display pose only, degrees of shaft rotation
 fdm_clearance = 0.4;
 fn = 96;
@@ -141,13 +141,13 @@ module crank() {
 
 module assembly() {
   color([0.72, 0.78, 0.86]) housing();
-  color([0.9, 0.38, 0.16]) translate([0, 0, shaft_axis_z]) camshaft();
+  color([0.9, 0.38, 0.16]) translate([0, 0, shaft_axis_z]) rotate([omega_deg, 0, 0]) camshaft();
   for (k = [0:stage_count - 1]) {
     color([0.15 + 0.08 * k, 0.42, 0.86])
       translate([stage_x(k), 0, shaft_axis_z + cam_radius + follower_lift(k)]) follower();
   }
   color([0.25, 0.72, 0.42])
-    translate([shaft_length / 2 - square_drive_length, 0, shaft_axis_z]) crank();
+    translate([shaft_length / 2 - square_drive_length, 0, shaft_axis_z]) rotate([omega_deg, 0, 0]) crank();
 }
 
 if (part == "camshaft") camshaft();

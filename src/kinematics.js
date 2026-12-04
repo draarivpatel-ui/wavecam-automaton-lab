@@ -80,7 +80,8 @@
       const theta = TAU * s / count;
       for (let k = 0; k < cfg.stageCount; k += 1) {
         const a = equivalentPressureAngle(cfg, theta, k);
-        if (a > maxAngle) {
+        const tied = Math.abs(a - maxAngle) <= 1e-12;
+        if (a > maxAngle + 1e-12 || (tied && (k < maxStage || (k === maxStage && theta < maxTheta)))) {
           maxAngle = a;
           maxTheta = theta;
           maxStage = k;

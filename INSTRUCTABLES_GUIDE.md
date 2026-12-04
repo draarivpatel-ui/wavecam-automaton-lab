@@ -353,7 +353,7 @@ If a reader independently chooses to fabricate the design, a cautious workflow i
 9. Assemble gradually and record actual binding, friction, impact, deformation, or failures truthfully.
 10. Separate computational predictions from measured outcomes in any write-up.
 
-This guide does not promise that the crank will turn freely, that followers will not impact the guide plate, that the square drive will transmit a particular torque, or that any particular clearance will fit on any particular machine.
+The CAD envelope keeps the default crank sweep about 4.44 mm above the housing base plane through a full revolution, so the concept does not require a table edge or riser. This guide still does not promise that the crank will turn freely, that followers will not impact the guide plate, that the square drive will transmit a particular torque, or that any particular clearance will fit on any particular machine.
 
 ## Step 14: Assembly concept, clearly labeled as unverified
 
@@ -364,7 +364,7 @@ The computational assembly concept is:
 - eccentric cams sit below their corresponding follower rods;
 - follower feet contact the cams in the idealized kinematic model;
 - follower stems pass upward through guide channels; and
-- the crank socket engages the square drive end.
+- the crank socket engages the square drive end, with the crank sweep modeled to remain above the tabletop plane.
 
 No physical assembly sequence, fastening method, retention method, lubrication choice, wear behavior, or safety margin has been validated in this draft. A future physical build should revise this section only with exact, truthful observations and evidence that actually exists.
 
