@@ -34,6 +34,9 @@ test('offline web studio uses only local scripts and stylesheets', () => {
   assert.doesNotMatch(html, /cdn\.|cdnjs|unpkg|jsdelivr|fonts\.googleapis/i);
   assert.match(read('web/styles.css'), /color-scheme: dark/);
   assert.doesNotMatch(read('web/styles.css'), /url\(/);
+  assert.match(html, /Content-Security-Policy/);
+  assert.match(html, /connect-src 'none'/);
+  assert.match(html, /worker-src 'none'/);
 });
 
 test('browser JavaScript parses as plain script and implements required studio controls', () => {
@@ -45,6 +48,8 @@ test('browser JavaScript parses as plain script and implements required studio c
   for (const required of ['camEccentricity', 'stageCount', 'phaseShiftDeg', 'exportStl', 'exportSvg']) {
     assert.match(app, new RegExp(required));
   }
+  assert.match(app, /prefers-reduced-motion: reduce/);
+  assert.match(app, /playing = !prefersReducedMotion/);
   const renderer = read('web/renderer.js');
   assert.match(renderer, /drawPressurePlot/);
   assert.match(renderer, /drawWaveEnvelopePlot/);

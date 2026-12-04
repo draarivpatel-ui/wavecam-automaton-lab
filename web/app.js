@@ -6,8 +6,9 @@
   const statusEl = document.getElementById('status');
   const factsEl = document.getElementById('mathFacts');
   const playButton = document.getElementById('play');
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let timeSeconds = 0;
-  let playing = true;
+  let playing = !prefersReducedMotion;
   let lastTime = performance.now();
 
   function numeric(id) { return Number(document.getElementById(id).value); }
@@ -142,5 +143,6 @@
   document.getElementById('exportStl').addEventListener('click', exportStl);
   for (const el of document.querySelectorAll('input,select')) el.addEventListener('change', draw);
   window.addEventListener('resize', draw);
+  if (prefersReducedMotion) playButton.textContent = 'Play';
   requestAnimationFrame(frame);
 })();
