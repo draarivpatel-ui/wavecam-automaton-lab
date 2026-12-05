@@ -147,6 +147,11 @@ module guideplate() {
          -channel_width_y / 2, channel_width_y / 2,
          -0.1, guide_plate_thickness + 0.1);
     }
+    for (sx = [-1, 1]) for (sy = [-1, 1]) {
+      px = sx * (inner_x / 2 - 8);
+      py = sy * (guide_plate_depth / 2 - 5);
+      bx(px - 1.9, px + 1.9, py - 1.9, py + 1.9, -0.1, guide_plate_thickness + 0.1);
+    }
   }
 }
 
