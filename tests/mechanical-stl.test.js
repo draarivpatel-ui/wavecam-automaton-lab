@@ -81,7 +81,7 @@ test('sampled pressure-angle ties resolve to one stable stage and angle', () => 
 test('OpenSCAD assembly rotates camshaft and crank by the same pose used for follower lift', () => {
   const scad = fs.readFileSync(path.join(root, 'scad', 'wavecam_automaton_lab.scad'), 'utf8');
   assert.match(scad, /translate\(\[0, 0, shaft_axis_z\]\) rotate\(\[omega_deg, 0, 0\]\) camshaft\(\)/);
-  assert.ok(scad.includes('translate([shaft_length / 2 - square_drive_length + 2, 0, shaft_axis_z]) rotate([omega_deg, 0, 0]) crank()'));
+  assert.ok(scad.includes('translate([shaft_length / 2 - square_drive_length, 0, shaft_axis_z]) rotate([omega_deg, 0, 0]) crank()'));
 
   const omega = 20 * Math.PI / 180;
   const eccentricity = 4;
@@ -170,6 +170,8 @@ test('collision detector catches planted partial and contained positive-volume o
   const si = assemblyAudit.prepareSolid(inside);
   assert.equal(assemblyAudit.solidsIntersect(sa, sb).intersecting, true, 'one cubic millimetre partial box overlap');
   assert.equal(assemblyAudit.solidsIntersect(sa, si).intersecting, true, 'fully contained box overlap');
+  const thin = printAudit.flatMeshToWelded(modelMesh.rectilinearMesh([modelMesh.box(1.6, 3, 1, 3, 1, 3)], [], 'thin-overlap-box'));
+  assert.equal(assemblyAudit.solidsIntersect(sa, assemblyAudit.prepareSolid(thin)).intersecting, true, '0.4 mm grid-aligned overlap');
   const away = printAudit.flatMeshToWelded(modelMesh.rectilinearMesh([modelMesh.box(3, 4, 3, 4, 3, 4)], [], 'away-box'));
   assert.equal(assemblyAudit.solidsIntersect(sa, assemblyAudit.prepareSolid(away)).intersecting, false, 'separated boxes');
 });

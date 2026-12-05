@@ -33,7 +33,7 @@ function posedParts(cfg, printMeshes, theta) {
   out.housingFrame = local.housingFrame;
   out.guidePlate = transformMesh(local.guidePlate, p => translatePoint(p, [0, 0, cfg.guidePlateZ]));
   out.camshaft = transformMesh(local.camshaft, p => translatePoint(rotateXPoint(p, theta), [0, 0, cfg.shaftAxisZ]));
-  out.crankHandle = transformMesh(local.crankHandle, p => translatePoint(rotateXPoint(p, theta), [cfg.shaftLength / 2 - cfg.squareDriveLength + cfg.crankAxialGap, 0, cfg.shaftAxisZ]));
+  out.crankHandle = transformMesh(local.crankHandle, p => translatePoint(rotateXPoint(p, theta), [cfg.shaftLength / 2 - cfg.squareDriveLength , 0, cfg.shaftAxisZ]));
   for (let k = 0; k < cfg.stageCount; k += 1) {
     const lift = cfg.camEccentricity * Math.sin(theta - k * cfg.phaseShift);
     out['follower' + k] = transformMesh(local.followerRod, p => translatePoint(p, [cfg.stageCenters[k], 0, cfg.shaftAxisZ + cfg.camRadius + lift]));
@@ -167,7 +167,7 @@ function interiorProbes(solid, count) {
     const n = solid.geometry.normals[f];
     if (!(Math.hypot(n[0], n[1], n[2]) > 0)) continue;
     const c = solid.geometry.centroids[f];
-    const p = [c[0] - n[0] * 0.5, c[1] - n[1] * 0.5, c[2] - n[2] * 0.5];
+    const p = [c[0] - n[0] * 0.1, c[1] - n[1] * 0.1, c[2] - n[2] * 0.1];
     if (windingNumber(p, solid) !== 0) probes.push(p);
   }
   return probes;
@@ -192,8 +192,8 @@ function solidsIntersect(a, b) {
     });
     if (found) return { intersecting: true, kind: 'boundary crossing', pair: found, tested };
   }
-  for (const p of interiorProbes(a, 8)) if (windingNumber(p, b) !== 0) return { intersecting: true, kind: 'a inside b', tested };
-  for (const p of interiorProbes(b, 8)) if (windingNumber(p, a) !== 0) return { intersecting: true, kind: 'b inside a', tested };
+  for (const p of interiorProbes(a, 64)) if (p[0] >= b.min[0] && p[0] <= b.max[0] && p[1] >= b.min[1] && p[1] <= b.max[1] && p[2] >= b.min[2] && p[2] <= b.max[2] && windingNumber(p, b) !== 0) return { intersecting: true, kind: 'a inside b', tested };
+  for (const p of interiorProbes(b, 64)) if (p[0] >= a.min[0] && p[0] <= a.max[0] && p[1] >= a.min[1] && p[1] <= a.max[1] && p[2] >= a.min[2] && p[2] <= a.max[2] && windingNumber(p, a) !== 0) return { intersecting: true, kind: 'b inside a', tested };
   return { intersecting: false, kind: null, tested };
 }
 

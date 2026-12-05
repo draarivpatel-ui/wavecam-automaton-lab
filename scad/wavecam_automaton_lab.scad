@@ -9,10 +9,10 @@ cam_eccentricity = 4;
 cam_radius = 15;
 cam_thickness = 7;
 shaft_radius = 4;
-shaft_end_extension = 12;
+shaft_end_extension = 14;
 square_drive_length = 12;
 square_drive_size = 5.2;
-end_clearance_x = 18;
+end_clearance_x = 17;
 housing_wall = 3;
 housing_depth = 70;
 base_thickness = 4;
@@ -164,7 +164,7 @@ module assembly() {
       translate([stage_x(k), 0, shaft_axis_z + cam_radius + follower_lift(k)]) follower();
   }
   color([0.25, 0.72, 0.42])
-    translate([shaft_length / 2 - square_drive_length + 2, 0, shaft_axis_z]) rotate([omega_deg, 0, 0]) crank();
+    translate([shaft_length / 2 - square_drive_length, 0, shaft_axis_z]) rotate([omega_deg, 0, 0]) crank();
 }
 
 if (part == "camshaft") camshaft();
