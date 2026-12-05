@@ -176,3 +176,22 @@ test('collision detector catches planted partial and contained positive-volume o
   assert.equal(assemblyAudit.solidsIntersect(sa, assemblyAudit.prepareSolid(away)).intersecting, false, 'separated boxes');
 });
 
+test('collision sweep catches every single missing guide-plate peg hole', () => {
+  const cfg = config.normalizeConfig();
+  const baseParts = modelMesh.buildAll(cfg);
+  for (const missingX of [-1, 1]) for (const missingY of [-1, 1]) {
+    const hx = cfg.guidePlateWidthX / 2, hy = cfg.guidePlateDepth / 2, hole = cfg.guidePegHoleWidth / 2;
+    const positive = [modelMesh.box(-hx, hx, -hy, hy, 0, cfg.guidePlateThickness)];
+    const subtract = [];
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      if (sx === missingX && sy === missingY) continue;
+      subtract.push(modelMesh.box(sx * cfg.guidePostX - hole, sx * cfg.guidePostX + hole, sy * cfg.guidePostY - hole, sy * cfg.guidePostY + hole, -0.1, cfg.guidePlateThickness + 0.1));
+    }
+    for (const center of cfg.stageCenters) subtract.push(modelMesh.box(center - cfg.channelWidthX / 2, center + cfg.channelWidthX / 2, -cfg.channelWidthY / 2, cfg.channelWidthY / 2, -0.1, cfg.guidePlateThickness + 0.1));
+    const parts = Object.assign({}, baseParts, { guidePlate: modelMesh.rectilinearMesh(positive, subtract, 'missing-one-peg-hole') });
+    const posed = assemblyAudit.posedParts(cfg, parts, 0);
+    const hit = assemblyAudit.solidsIntersect(assemblyAudit.prepareSolid(posed.housingFrame), assemblyAudit.prepareSolid(posed.guidePlate));
+    assert.equal(hit.intersecting, true, 'missing hole at ' + missingX + ',' + missingY);
+  }
+});
+

@@ -194,7 +194,7 @@ The default computational design envelope includes:
 - FDM clearance of at least 0.35 mm;
 - structural walls and ribs of at least 2.4 mm;
 - a housing footprint below 180 × 180 mm; and
-- a camshaft length below 180 mm.
+- a camshaft length at or below 180 mm.
 
 Important derived checks include:
 

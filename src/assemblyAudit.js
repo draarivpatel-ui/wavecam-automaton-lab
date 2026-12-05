@@ -81,6 +81,20 @@ function trianglesCross(a, b) {
   return Math.min(spanA[1], spanB[1]) - Math.max(spanA[0], spanB[0]) > CROSSING_TOLERANCE;
 }
 
+function rayTriangle(origin, dir, vertices, face, minT) {
+  const a = vertices[face[0]], b = vertices[face[1]], c = vertices[face[2]];
+  const e1 = pa.sub(b, a), e2 = pa.sub(c, a), pv = pa.cross(dir, e2);
+  const det = pa.dot(e1, pv);
+  if (det > -1e-14 && det < 1e-14) return null;
+  const inv = 1 / det, tv = pa.sub(origin, a);
+  const u = pa.dot(tv, pv) * inv;
+  if (u < -1e-10 || u > 1 + 1e-10) return null;
+  const q = pa.cross(tv, e1), v = pa.dot(dir, q) * inv;
+  if (v < -1e-10 || u + v > 1 + 1e-10) return null;
+  const t = pa.dot(e2, q) * inv;
+  return t >= minT ? t : null;
+}
+
 class TriangleGrid {
   constructor(mesh, geometry, cellSize) {
     this.mesh = mesh;
@@ -120,6 +134,31 @@ class TriangleGrid {
       }
     }
   }
+  firstHit(origin, dir, minT, maxT) {
+    const cell = this.cellSize, vertices = this.mesh.vertices, faces = this.mesh.faces;
+    let gx = Math.floor(origin[0] / cell), gy = Math.floor(origin[1] / cell), gz = Math.floor(origin[2] / cell);
+    const sx = dir[0] > 0 ? 1 : dir[0] < 0 ? -1 : 0, sy = dir[1] > 0 ? 1 : dir[1] < 0 ? -1 : 0, sz = dir[2] > 0 ? 1 : dir[2] < 0 ? -1 : 0;
+    let tx = sx === 0 ? Infinity : ((sx > 0 ? gx + 1 : gx) * cell - origin[0]) / dir[0];
+    let ty = sy === 0 ? Infinity : ((sy > 0 ? gy + 1 : gy) * cell - origin[1]) / dir[1];
+    let tz = sz === 0 ? Infinity : ((sz > 0 ? gz + 1 : gz) * cell - origin[2]) / dir[2];
+    const dx = sx === 0 ? Infinity : cell / Math.abs(dir[0]), dy = sy === 0 ? Infinity : cell / Math.abs(dir[1]), dz = sz === 0 ? Infinity : cell / Math.abs(dir[2]);
+    let best = maxT || Infinity, bestFace = -1;
+    const id = ++this.stampId;
+    for (let guard = 0; guard < 1000000; guard += 1) {
+      const bucket = this.cells.get(gx + ',' + gy + ',' + gz);
+      if (bucket) for (const f of bucket) {
+        if (this.stamp[f] === id) continue;
+        this.stamp[f] = id;
+        const t = rayTriangle(origin, dir, vertices, faces[f], minT);
+        if (t !== null && t < best) { best = t; bestFace = f; }
+      }
+      const next = Math.min(tx, ty, tz);
+      if (best <= next || next === Infinity || next > (maxT || Infinity)) break;
+      if (next === tx) { gx += sx; tx += dx; } else if (next === ty) { gy += sy; ty += dy; } else { gz += sz; tz += dz; }
+    }
+    return bestFace === -1 ? null : best;
+  }
+
 }
 
 function prepareSolid(mesh) {
@@ -159,16 +198,25 @@ function windingNumber(point, solid) {
   return Math.round(sum / (4 * Math.PI));
 }
 
-function interiorProbes(solid, count) {
+function pointInside(point, solid) {
+  const dir = [1, 0.381966, 0.237054];
+  const span = Math.hypot(solid.max[0] - solid.min[0], solid.max[1] - solid.min[1], solid.max[2] - solid.min[2]) + 2;
+  let hits = 0, t = 1e-7;
+  for (;;) {
+    const hit = solid.grid.firstHit(point, dir, t, span);
+    if (hit === null) break;
+    hits += 1;
+    t = hit + 1e-7;
+  }
+  return hits % 2 === 1;
+}
+
+function interiorProbes(solid) {
   const probes = [];
-  const total = solid.mesh.faces.length;
-  for (let i = 0; i < count && i < total; i += 1) {
-    const f = Math.floor(i * total / count);
-    const n = solid.geometry.normals[f];
+  for (let f = 0; f < solid.mesh.faces.length; f += 1) {
+    const n = solid.geometry.normals[f], c = solid.geometry.centroids[f];
     if (!(Math.hypot(n[0], n[1], n[2]) > 0)) continue;
-    const c = solid.geometry.centroids[f];
-    const p = [c[0] - n[0] * 0.1, c[1] - n[1] * 0.1, c[2] - n[2] * 0.1];
-    if (windingNumber(p, solid) !== 0) probes.push(p);
+    probes.push([c[0] - n[0] * 0.1, c[1] - n[1] * 0.1, c[2] - n[2] * 0.1]);
   }
   return probes;
 }
@@ -192,8 +240,8 @@ function solidsIntersect(a, b) {
     });
     if (found) return { intersecting: true, kind: 'boundary crossing', pair: found, tested };
   }
-  for (const p of interiorProbes(a, 64)) if (p[0] >= b.min[0] && p[0] <= b.max[0] && p[1] >= b.min[1] && p[1] <= b.max[1] && p[2] >= b.min[2] && p[2] <= b.max[2] && windingNumber(p, b) !== 0) return { intersecting: true, kind: 'a inside b', tested };
-  for (const p of interiorProbes(b, 64)) if (p[0] >= a.min[0] && p[0] <= a.max[0] && p[1] >= a.min[1] && p[1] <= a.max[1] && p[2] >= a.min[2] && p[2] <= a.max[2] && windingNumber(p, a) !== 0) return { intersecting: true, kind: 'b inside a', tested };
+  for (const p of interiorProbes(a, a.mesh.faces.length)) if (p[0] >= b.min[0] && p[0] <= b.max[0] && p[1] >= b.min[1] && p[1] <= b.max[1] && p[2] >= b.min[2] && p[2] <= b.max[2] && pointInside(p, b)) return { intersecting: true, kind: 'a inside b', tested };
+  for (const p of interiorProbes(b, b.mesh.faces.length)) if (p[0] >= a.min[0] && p[0] <= a.max[0] && p[1] >= a.min[1] && p[1] <= a.max[1] && p[2] >= a.min[2] && p[2] <= a.max[2] && pointInside(p, a)) return { intersecting: true, kind: 'b inside a', tested };
   return { intersecting: false, kind: null, tested };
 }
 
