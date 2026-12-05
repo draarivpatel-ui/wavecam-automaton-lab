@@ -60,7 +60,7 @@ test('manufacturing limit violations are rejected before mesh generation', () =>
 });
 
 test('parametric follower count and phase shift remain valid across the supported envelope', () => {
-  for (const n of [4, 5, 6, 7, 8, 9]) {
+  for (const n of [4, 5, 6, 7, 8]) {
     const c = cfg({ stageCount: n });
     assert.equal(c.stageCount, n);
     assert.ok(Math.abs(c.phaseShift - Math.PI * 2 / n) < 1e-12);

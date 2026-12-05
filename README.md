@@ -82,7 +82,7 @@ Every committed binary STL is parsed back from its exact bytes and checked for f
 
 The browser studio provides controls for:
 
-- follower count from 4 through 9 within the default bed envelope;
+- follower count from 4 through 8 within the default bed envelope;
 - per-stage phase shift, including one-click `360°/count` synchronization;
 - cam eccentricity, cam radius, stage pitch, crank speed, and FDM clearance;
 - mesh quality and animation speed;

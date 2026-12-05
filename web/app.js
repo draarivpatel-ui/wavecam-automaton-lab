@@ -119,12 +119,14 @@
       for (const name of Object.keys(parts)) {
         const report = MeshTools.validateMesh(parts[name]);
         if (!report.pass) errors.push(name + ': ' + report.errors.join('; '));
+        const printable = WaveCamPrintAudit.auditWeldedMesh(WaveCamPrintAudit.flatMeshToWelded(parts[name]));
+        errors.push(...WaveCamPrintAudit.printabilityViolations(printable, name));
       }
       if (errors.length) throw new Error(errors.join(' | '));
       for (const name of Object.keys(parts)) {
         downloadBlob('wavecam-' + name + '.stl', new Blob([BinarySTL.encodeBinarySTL(parts[name], 'wavecam-' + name)], { type: 'model/stl' }));
       }
-      statusEl.textContent = 'STL exports passed manifold, connectedness, and positive-volume checks.';
+      statusEl.textContent = 'STL exports passed manifold, bed-contact, overhang, connectedness, and positive-volume checks.';
     } catch (err) {
       statusEl.textContent = err.message;
     }

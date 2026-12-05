@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="164.0000mm" height="78.0000mm" viewBox="0 0 164.0000 78.0000">
+<svg xmlns="http://www.w3.org/2000/svg" width="164.0000mm" height="84.0000mm" viewBox="0 0 164.0000 84.0000">
   <title>WaveCam housing guide plate template</title>
   <desc>Deterministic local template. Units are millimetres. Software-generated CAD reference only.</desc>
   <g fill="none" stroke="#111111" stroke-width="0.2" vector-effect="non-scaling-stroke">
-    <rect x="8.0000" y="8.0000" width="148.0000" height="54.0000"/>
-    <rect x="26.6000" y="30.6000" width="5.8000" height="8.8000"/>
-    <circle cx="29.5000" cy="35.0000" r="0.45"/>
-    <rect x="41.6000" y="30.6000" width="5.8000" height="8.8000"/>
-    <circle cx="44.5000" cy="35.0000" r="0.45"/>
-    <rect x="56.6000" y="30.6000" width="5.8000" height="8.8000"/>
-    <circle cx="59.5000" cy="35.0000" r="0.45"/>
-    <rect x="71.6000" y="30.6000" width="5.8000" height="8.8000"/>
-    <circle cx="74.5000" cy="35.0000" r="0.45"/>
-    <rect x="86.6000" y="30.6000" width="5.8000" height="8.8000"/>
-    <circle cx="89.5000" cy="35.0000" r="0.45"/>
-    <rect x="101.6000" y="30.6000" width="5.8000" height="8.8000"/>
-    <circle cx="104.5000" cy="35.0000" r="0.45"/>
-    <rect x="116.6000" y="30.6000" width="5.8000" height="8.8000"/>
-    <circle cx="119.5000" cy="35.0000" r="0.45"/>
-    <rect x="131.6000" y="30.6000" width="5.8000" height="8.8000"/>
-    <circle cx="134.5000" cy="35.0000" r="0.45"/>
-    <text x="8.0000" y="67.0000" font-size="2.8000" font-family="monospace" fill="#111111" stroke="none">housing guide plate: 8 channels at 15.0000 mm pitch</text>
+    <rect x="8.0000" y="8.0000" width="148.0000" height="60.0000"/>
+    <rect x="26.6000" y="33.6000" width="5.8000" height="8.8000"/>
+    <circle cx="29.5000" cy="38.0000" r="0.45"/>
+    <rect x="41.6000" y="33.6000" width="5.8000" height="8.8000"/>
+    <circle cx="44.5000" cy="38.0000" r="0.45"/>
+    <rect x="56.6000" y="33.6000" width="5.8000" height="8.8000"/>
+    <circle cx="59.5000" cy="38.0000" r="0.45"/>
+    <rect x="71.6000" y="33.6000" width="5.8000" height="8.8000"/>
+    <circle cx="74.5000" cy="38.0000" r="0.45"/>
+    <rect x="86.6000" y="33.6000" width="5.8000" height="8.8000"/>
+    <circle cx="89.5000" cy="38.0000" r="0.45"/>
+    <rect x="101.6000" y="33.6000" width="5.8000" height="8.8000"/>
+    <circle cx="104.5000" cy="38.0000" r="0.45"/>
+    <rect x="116.6000" y="33.6000" width="5.8000" height="8.8000"/>
+    <circle cx="119.5000" cy="38.0000" r="0.45"/>
+    <rect x="131.6000" y="33.6000" width="5.8000" height="8.8000"/>
+    <circle cx="134.5000" cy="38.0000" r="0.45"/>
+    <text x="8.0000" y="73.0000" font-size="2.8000" font-family="monospace" fill="#111111" stroke="none">housing guide plate: 8 channels at 15.0000 mm pitch</text>
   </g>
 </svg>

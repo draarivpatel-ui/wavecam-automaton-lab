@@ -33,7 +33,7 @@ function posedParts(cfg, printMeshes, theta) {
   out.housingFrame = local.housingFrame;
   out.guidePlate = transformMesh(local.guidePlate, p => translatePoint(p, [0, 0, cfg.guidePlateZ]));
   out.camshaft = transformMesh(local.camshaft, p => translatePoint(rotateXPoint(p, theta), [0, 0, cfg.shaftAxisZ]));
-  out.crankHandle = transformMesh(local.crankHandle, p => translatePoint(rotateXPoint(p, theta), [cfg.shaftLength / 2 - cfg.squareDriveLength, 0, cfg.shaftAxisZ]));
+  out.crankHandle = transformMesh(local.crankHandle, p => translatePoint(rotateXPoint(p, theta), [cfg.shaftLength / 2 - cfg.squareDriveLength + cfg.crankAxialGap, 0, cfg.shaftAxisZ]));
   for (let k = 0; k < cfg.stageCount; k += 1) {
     const lift = cfg.camEccentricity * Math.sin(theta - k * cfg.phaseShift);
     out['follower' + k] = transformMesh(local.followerRod, p => translatePoint(p, [cfg.stageCenters[k], 0, cfg.shaftAxisZ + cfg.camRadius + lift]));
@@ -159,8 +159,18 @@ function windingNumber(point, solid) {
   return Math.round(sum / (4 * Math.PI));
 }
 
-function centerProbe(solid) {
-  return [(solid.min[0] + solid.max[0]) / 2, (solid.min[1] + solid.max[1]) / 2, (solid.min[2] + solid.max[2]) / 2];
+function interiorProbes(solid, count) {
+  const probes = [];
+  const total = solid.mesh.faces.length;
+  for (let i = 0; i < count && i < total; i += 1) {
+    const f = Math.floor(i * total / count);
+    const n = solid.geometry.normals[f];
+    if (!(Math.hypot(n[0], n[1], n[2]) > 0)) continue;
+    const c = solid.geometry.centroids[f];
+    const p = [c[0] - n[0] * 0.5, c[1] - n[1] * 0.5, c[2] - n[2] * 0.5];
+    if (windingNumber(p, solid) !== 0) probes.push(p);
+  }
+  return probes;
 }
 
 function solidsIntersect(a, b) {
@@ -182,9 +192,8 @@ function solidsIntersect(a, b) {
     });
     if (found) return { intersecting: true, kind: 'boundary crossing', pair: found, tested };
   }
-  const ac = centerProbe(a), bc = centerProbe(b);
-  if (windingNumber(ac, b) !== 0 && windingNumber(ac, a) !== 0) return { intersecting: true, kind: 'a inside b', tested };
-  if (windingNumber(bc, a) !== 0 && windingNumber(bc, b) !== 0) return { intersecting: true, kind: 'b inside a', tested };
+  for (const p of interiorProbes(a, 8)) if (windingNumber(p, b) !== 0) return { intersecting: true, kind: 'a inside b', tested };
+  for (const p of interiorProbes(b, 8)) if (windingNumber(p, a) !== 0) return { intersecting: true, kind: 'b inside a', tested };
   return { intersecting: false, kind: null, tested };
 }
 
@@ -223,4 +232,4 @@ function auditAssembly(cfg, printMeshes, steps) {
   return { posesChecked: count, trianglePairsTested, conflicts };
 }
 
-module.exports = { printToAssemblyLocal, posedParts, prepareSolid, solidsIntersect, auditAssembly, collisionPairs, trianglesCross, windingNumber };
+module.exports = { printToAssemblyLocal, posedParts, prepareSolid, solidsIntersect, auditAssembly, collisionPairs, trianglesCross, windingNumber, interiorProbes };

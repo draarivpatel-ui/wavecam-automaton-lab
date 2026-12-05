@@ -81,7 +81,7 @@ test('sampled pressure-angle ties resolve to one stable stage and angle', () => 
 test('OpenSCAD assembly rotates camshaft and crank by the same pose used for follower lift', () => {
   const scad = fs.readFileSync(path.join(root, 'scad', 'wavecam_automaton_lab.scad'), 'utf8');
   assert.match(scad, /translate\(\[0, 0, shaft_axis_z\]\) rotate\(\[omega_deg, 0, 0\]\) camshaft\(\)/);
-  assert.match(scad, /translate\(\[shaft_length \/ 2 - square_drive_length, 0, shaft_axis_z\]\) rotate\(\[omega_deg, 0, 0\]\) crank\(\)/);
+  assert.ok(scad.includes('translate([shaft_length / 2 - square_drive_length + 2, 0, shaft_axis_z]) rotate([omega_deg, 0, 0]) crank()'));
 
   const omega = 20 * Math.PI / 180;
   const eccentricity = 4;
@@ -159,5 +159,18 @@ test('binary STL round trip preserves the printability evidence encoded in commi
     const report = printAudit.auditBinarySTL(Buffer.from(new Uint8Array(stl.encodeBinarySTL(mesh, 'wavecam-' + name))));
     assert.deepEqual(printAudit.printabilityViolations(report, name), []);
   }
+});
+
+test('collision detector catches planted partial and contained positive-volume overlaps', () => {
+  const a = printAudit.flatMeshToWelded(modelMesh.rectilinearMesh([modelMesh.box(0, 2, 0, 2, 0, 2)], [], 'box-a'));
+  const b = printAudit.flatMeshToWelded(modelMesh.rectilinearMesh([modelMesh.box(1, 3, 1, 3, 1, 3)], [], 'box-b'));
+  const inside = printAudit.flatMeshToWelded(modelMesh.rectilinearMesh([modelMesh.box(0.5, 1.5, 0.5, 1.5, 0.5, 1.5)], [], 'inside-box'));
+  const sa = assemblyAudit.prepareSolid(a);
+  const sb = assemblyAudit.prepareSolid(b);
+  const si = assemblyAudit.prepareSolid(inside);
+  assert.equal(assemblyAudit.solidsIntersect(sa, sb).intersecting, true, 'one cubic millimetre partial box overlap');
+  assert.equal(assemblyAudit.solidsIntersect(sa, si).intersecting, true, 'fully contained box overlap');
+  const away = printAudit.flatMeshToWelded(modelMesh.rectilinearMesh([modelMesh.box(3, 4, 3, 4, 3, 4)], [], 'away-box'));
+  assert.equal(assemblyAudit.solidsIntersect(sa, assemblyAudit.prepareSolid(away)).intersecting, false, 'separated boxes');
 });
 

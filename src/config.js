@@ -26,9 +26,9 @@
     endWallHeight: 62,
     guidePlateZ: 54,
     guidePlateThickness: 4,
-    guidePlateDepth: 54,
-    guidePostWidthX: 4,
-    guidePostWidthY: 4,
+    guidePlateDepth: 60,
+    guidePostWidthX: 6,
+    guidePostWidthY: 6,
     guidePostEndInset: 6,
     guidePegSize: 3,
     guidePegHeight: 3,
@@ -51,12 +51,14 @@
     crankGripLength: 24,
     crankGripWidthY: 10,
     crankGripHeightZ: 8,
+    crankAxialGap: 2,
     tabletopClearance: 4,
     omega: 1,
     fdmClearance: 0.4,
     structuralWall: 2.4,
     bedWidth: 180,
     bedDepth: 180,
+    printHeightMax: 180,
     meshSegments: 64
   };
 
@@ -93,6 +95,7 @@
     cfg.guidePostY = cfg.guidePlateDepth / 2 - cfg.guidePostWidthY / 2 - 3;
     cfg.guidePegHoleWidth = cfg.guidePegSize + 2 * cfg.fdmClearance;
     cfg.guidePostToFootY = (cfg.guidePostY - cfg.guidePostWidthY / 2) - cfg.followerFootWidthY / 2;
+    cfg.guidePostSeatLedge = (Math.min(cfg.guidePostWidthX, cfg.guidePostWidthY) - cfg.guidePegHoleWidth) / 2;
     cfg.crankSweepRadius = Math.max(
       Math.SQRT2 * cfg.crankHubHalfWidth,
       Math.hypot(cfg.crankArmLength + 2, cfg.crankArmWidthY / 2),
@@ -111,7 +114,7 @@
     for (const key of NUMERIC_KEYS) {
       if (!Number.isFinite(cfg[key])) throw new Error(key + ' must be finite');
     }
-    if (!Number.isInteger(cfg.stageCount) || cfg.stageCount < 4 || cfg.stageCount > 9) throw new Error('stageCount must be an integer from 4 through 9 for the default 180 mm bed envelope');
+    if (!Number.isInteger(cfg.stageCount) || cfg.stageCount < 4 || cfg.stageCount > 8) throw new Error('stageCount must be an integer from 4 through 8 for the default 180 mm bed and printer-height envelope');
     for (const key of NUMERIC_KEYS) {
       if (!['omega'].includes(key)) positive(cfg, key);
     }
@@ -135,6 +138,7 @@
     if (!(cfg.guidePostWidthX >= cfg.structuralWall && cfg.guidePostWidthY >= cfg.structuralWall)) throw new Error('guide post cross-section is below the structural minimum');
     if (!(cfg.guidePegSize >= cfg.structuralWall && cfg.guidePegHeight >= cfg.structuralWall)) throw new Error('guide peg dimensions are below the structural minimum');
     if (!(cfg.guidePostToFootY >= cfg.fdmClearance)) throw new Error('guide posts violate the moving follower-foot clearance envelope');
+    if (!(cfg.guidePostSeatLedge >= 1)) throw new Error('guide plate seat ledge must be at least 1 mm wide around each peg hole');
     if (!(cfg.guidePostX - cfg.guidePostWidthX / 2 > Math.max(...cfg.stageCenters.map(Math.abs)) + cfg.followerFootWidthX / 2 + cfg.fdmClearance)) throw new Error('guide posts violate the moving follower-foot x clearance envelope');
     if (!(cfg.footToGuideClearance >= cfg.fdmClearance)) throw new Error('follower foot can violate the guide-plate clearance envelope');
     if (!(cfg.crankArmLength + cfg.crankGripHeightZ - 4 > 0)) throw new Error('crank grip radial extent must be positive');
@@ -144,6 +148,8 @@
     if (!(cfg.followerFootWidthX < cfg.stagePitch)) throw new Error('follower feet must not overlap adjacent stages');
     if (!(cfg.channelWidthX < cfg.stagePitch)) throw new Error('guide channels overlap adjacent stages');
     if (!(cfg.housingX <= cfg.bedWidth && cfg.housingY <= cfg.bedDepth)) throw new Error('housing does not fit the configured bed envelope');
+    if (!(cfg.shaftLength <= cfg.printHeightMax)) throw new Error('vertical camshaft print height exceeds the configured printer height limit');
+    if (!(cfg.crankAxialGap >= 2)) throw new Error('crank axial gap to the housing wall must be at least 2 mm');
     const pressure = kinematics.pressureReport(cfg);
     if (!pressure.pass) throw new Error('conservative pressure-angle bound is not below 30 degrees');
     cfg.pressureReport = pressure;
@@ -174,7 +180,10 @@
       { name: 'crank tabletop sweep clearance', value: cfg.crankTabletopClearance, minimum: cfg.tabletopClearance, pass: cfg.crankTabletopClearance >= cfg.tabletopClearance },
       { name: 'housing bed width fit', value: cfg.housingX, maximum: cfg.bedWidth, pass: cfg.housingX <= cfg.bedWidth },
       { name: 'housing bed depth fit', value: cfg.housingY, maximum: cfg.bedDepth, pass: cfg.housingY <= cfg.bedDepth },
-      { name: 'guide post to moving foot clearance', value: cfg.guidePostToFootY, minimum: cfg.fdmClearance, pass: cfg.guidePostToFootY >= cfg.fdmClearance }
+      { name: 'guide post to moving foot clearance', value: cfg.guidePostToFootY, minimum: cfg.fdmClearance, pass: cfg.guidePostToFootY >= cfg.fdmClearance },
+      { name: 'camshaft print height fit', value: cfg.shaftLength, maximum: cfg.printHeightMax, pass: cfg.shaftLength <= cfg.printHeightMax },
+      { name: 'crank housing wall gap', value: cfg.crankAxialGap, minimum: 2, pass: cfg.crankAxialGap >= 2 },
+      { name: 'guide plate seat ledge', value: cfg.guidePostSeatLedge, minimum: 1, pass: cfg.guidePostSeatLedge >= 1 }
     ];
     return { pass: checks.every(c => c.pass), checks };
   }

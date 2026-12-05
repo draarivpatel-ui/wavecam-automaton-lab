@@ -20,7 +20,7 @@ shaft_axis_z = 27;
 end_wall_height = 62;
 guide_plate_z = 54;
 guide_plate_thickness = 4;
-guide_plate_depth = 54;
+guide_plate_depth = 60;
 follower_thickness_x = 5;
 follower_stem_width_y = 8;
 follower_foot_width_x = 5;
@@ -106,9 +106,9 @@ module housing() {
       bx(-xi - overlap, xi + overlap, yo - housing_wall, yo, base_thickness, 14);
       bx(-xi - overlap, xi + overlap, -yo, -yo + housing_wall, base_thickness, 14);
       for (sx = [-1, 1]) for (sy = [-1, 1]) {
-        px = sx * (inner_x / 2 - 8);
-        py = sy * (guide_plate_depth / 2 - 5);
-        bx(px - 2, px + 2, py - 2, py + 2, base_thickness, guide_plate_z);
+        px = sx * (inner_x / 2 - 9);
+        py = sy * (guide_plate_depth / 2 - 6);
+        bx(px - 3, px + 3, py - 3, py + 3, base_thickness, guide_plate_z);
         bx(px - 1.5, px + 1.5, py - 1.5, py + 1.5, guide_plate_z, guide_plate_z + 3);
       }
     }
@@ -148,8 +148,8 @@ module guideplate() {
          -0.1, guide_plate_thickness + 0.1);
     }
     for (sx = [-1, 1]) for (sy = [-1, 1]) {
-      px = sx * (inner_x / 2 - 8);
-      py = sy * (guide_plate_depth / 2 - 5);
+      px = sx * (inner_x / 2 - 9);
+      py = sy * (guide_plate_depth / 2 - 6);
       bx(px - 1.9, px + 1.9, py - 1.9, py + 1.9, -0.1, guide_plate_thickness + 0.1);
     }
   }
@@ -164,7 +164,7 @@ module assembly() {
       translate([stage_x(k), 0, shaft_axis_z + cam_radius + follower_lift(k)]) follower();
   }
   color([0.25, 0.72, 0.42])
-    translate([shaft_length / 2 - square_drive_length, 0, shaft_axis_z]) rotate([omega_deg, 0, 0]) crank();
+    translate([shaft_length / 2 - square_drive_length + 2, 0, shaft_axis_z]) rotate([omega_deg, 0, 0]) crank();
 }
 
 if (part == "camshaft") camshaft();
