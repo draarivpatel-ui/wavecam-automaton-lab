@@ -118,12 +118,12 @@
     return ids;
   }
 
-  function shaftStation(x, cfg, shape) {
+  function shaftStation(x, cfg, shape, radius) {
     return {
       x,
       cy: 0,
       cz: 0,
-      radius: shape === 'square' ? cfg.squareDriveSize / 2 : cfg.shaftRadius,
+      radius: radius === undefined ? (shape === 'square' ? cfg.squareDriveSize / 2 : cfg.shaftRadius) : radius,
       shape: shape || 'circle'
     };
   }
@@ -139,25 +139,51 @@
     };
   }
 
+  function neckStation(x, cfg, stageIndex) {
+    const a0 = -stageIndex * cfg.phaseShift;
+    const a1 = -(stageIndex + 1) * cfg.phaseShift;
+    return {
+      x,
+      cy: cfg.camEccentricity * (Math.cos(a0) + Math.cos(a1)) / 2,
+      cz: cfg.camEccentricity * (Math.sin(a0) + Math.sin(a1)) / 2,
+      radius: cfg.camNeckRadius,
+      shape: 'circle'
+    };
+  }
+
   function buildCamshaftMesh(cfg) {
     const builder = new meshTools.MeshBuilder();
     const stations = [];
     const xMin = -cfg.shaftLength / 2;
     const xMax = cfg.shaftLength / 2;
     const squareStart = xMax - cfg.squareDriveLength;
-    let lastX = xMin;
-    stations.push(shaftStation(xMin, cfg));
+    const flangeEnd = xMin + cfg.camEndFlangeThickness;
+    const firstCamStart = cfg.stageCenters[0] - cfg.camThickness / 2;
+    const expansionStart = firstCamStart - cfg.endClearanceX;
+
+    stations.push(shaftStation(xMin, cfg, 'circle', cfg.camEndFlangeRadius));
+    stations.push(shaftStation(flangeEnd, cfg, 'circle', cfg.camEndFlangeRadius));
+    stations.push(shaftStation(flangeEnd, cfg));
+    stations.push(shaftStation(expansionStart, cfg));
+
     for (let k = 0; k < cfg.stageCount; k += 1) {
       const center = cfg.stageCenters[k];
       const start = center - cfg.camThickness / 2;
       const end = center + cfg.camThickness / 2;
-      if (start > lastX + 1e-9) stations.push(shaftStation(start, cfg));
       stations.push(camStation(start, cfg, k));
       stations.push(camStation(end, cfg, k));
-      stations.push(shaftStation(end, cfg));
-      lastX = end;
+      if (k + 1 < cfg.stageCount) {
+        const nextStart = cfg.stageCenters[k + 1] - cfg.camThickness / 2;
+        stations.push(neckStation((end + nextStart) / 2, cfg, k));
+      } else {
+        stations.push(shaftStation(end, cfg));
+      }
     }
-    if (squareStart > lastX + 1e-9) stations.push(shaftStation(squareStart, cfg));
+
+    const lastCamEnd = cfg.stageCenters[cfg.stageCount - 1] + cfg.camThickness / 2;
+    if (!(squareStart > lastCamEnd)) throw new Error('square drive overlaps the final cam; increase shaft end extension or reduce stage span');
+    if (!(expansionStart > flangeEnd)) throw new Error('cam expansion overlaps the end flange; increase end clearance or shaft end extension');
+    stations.push(shaftStation(squareStart, cfg));
     stations.push(shaftStation(squareStart, cfg, 'square'));
     stations.push(shaftStation(xMax, cfg, 'square'));
 
@@ -180,12 +206,11 @@
     }
     cap(0, false);
     cap(stations.length - 1, true);
-    return builder.finish('phase-shifted-eccentric-camshaft');
+    return builder.finish('support-free-continuous-neck-eccentric-camshaft');
   }
 
   function buildFollowerRodMesh(cfg) {
     const xStem = cfg.followerThicknessX / 2;
-    const xFoot = cfg.followerFootWidthX / 2;
     const yStem = cfg.followerStemWidthY / 2;
     const yFoot = cfg.followerFootWidthY / 2;
     const yTop = cfg.followerTopWidthY / 2;
@@ -193,14 +218,14 @@
     const topH = cfg.followerTopHeight;
     const h = cfg.followerHeight;
     const positiveBoxes = [
-      box(-xFoot, xFoot, -yFoot, yFoot, 0, footH),
+      box(-xStem, xStem, -yFoot, yFoot, 0, footH),
       box(-xStem, xStem, -yStem, yStem, footH - 1, h - topH + 1),
       box(-xStem, xStem, -yTop, yTop, h - topH, h)
     ];
     const subtractBoxes = [
       box(-xStem - 0.5, xStem + 0.5, -cfg.followerSlotWidthY / 2, cfg.followerSlotWidthY / 2, cfg.followerSlotBottomZ, cfg.followerSlotTopZ)
     ];
-    return rectilinearMesh(positiveBoxes, subtractBoxes, 'slotted-flat-face-follower-rod');
+    return rectilinearMesh(positiveBoxes, subtractBoxes, 'flat-plate-slotted-follower-rod');
   }
 
   function buildHousingFrameMesh(cfg) {
@@ -210,22 +235,23 @@
     const wall = cfg.housingWall;
     const base = cfg.baseThickness;
     const top = cfg.endWallHeight;
-    const gz = cfg.guidePlateZ;
-    const gt = cfg.guidePlateThickness;
-    const gd = cfg.guidePlateDepth / 2;
-    const overlap = 1;
     const positiveBoxes = [
       box(-xOuter, xOuter, -yOuter, yOuter, 0, base),
       box(-xOuter, -xInner, -yOuter, yOuter, 0, top),
       box(xInner, xOuter, -yOuter, yOuter, 0, top),
-      box(-xInner - overlap, xInner + overlap, yInnerPositive(yOuter, wall, 1), yOuter, base, 14),
-      box(-xInner - overlap, xInner + overlap, -yOuter, yInnerPositive(yOuter, wall, -1), base, 14),
-      box(-xInner - overlap, xInner + overlap, -gd, gd, gz, gz + gt),
-      box(-xInner - overlap, xInner + overlap, gd - 3, gd, gz - 4, gz + gt),
-      box(-xInner - overlap, xInner + overlap, -gd, -gd + 3, gz - 4, gz + gt)
+      box(-xInner - 1, xInner + 1, yOuter - wall, yOuter, base, 14),
+      box(-xInner - 1, xInner + 1, -yOuter, -yOuter + wall, base, 14)
     ];
-    function yInnerPositive(outer, width, sign) {
-      return sign > 0 ? outer - width : -(outer - width);
+    const postX = cfg.guidePostWidthX / 2;
+    const postY = cfg.guidePostWidthY / 2;
+    const peg = cfg.guidePegSize / 2;
+    for (const sx of [-1, 1]) {
+      for (const sy of [-1, 1]) {
+        const cx = sx * cfg.guidePostX;
+        const cy = sy * cfg.guidePostY;
+        positiveBoxes.push(box(cx - postX, cx + postX, cy - postY, cy + postY, base, cfg.guidePlateZ));
+        positiveBoxes.push(box(cx - peg, cx + peg, cy - peg, cy + peg, cfg.guidePlateZ, cfg.guidePlateZ + cfg.guidePegHeight));
+      }
     }
 
     const notchHalf = cfg.bearingNotchWidth / 2;
@@ -234,38 +260,97 @@
       box(-xOuter - 0.1, -xInner + 0.1, -notchHalf, notchHalf, notchBottom, top + 0.1),
       box(xInner - 0.1, xOuter + 0.1, -notchHalf, notchHalf, notchBottom, top + 0.1)
     ];
+    return rectilinearMesh(positiveBoxes, subtractBoxes, 'support-free-open-frame-housing-with-guide-posts');
+  }
+
+  function buildGuidePlateMesh(cfg) {
+    const hx = cfg.guidePlateWidthX / 2;
+    const hy = cfg.guidePlateDepth / 2;
+    const positiveBoxes = [box(-hx, hx, -hy, hy, 0, cfg.guidePlateThickness)];
+    const subtractBoxes = [];
+    const hole = cfg.guidePegHoleWidth / 2;
+    for (const sx of [-1, 1]) {
+      for (const sy of [-1, 1]) {
+        const cx = sx * cfg.guidePostX;
+        const cy = sy * cfg.guidePostY;
+        subtractBoxes.push(box(cx - hole, cx + hole, cy - hole, cy + hole, -0.1, cfg.guidePlateThickness + 0.1));
+      }
+    }
     for (const center of cfg.stageCenters) {
       subtractBoxes.push(box(
         center - cfg.channelWidthX / 2,
         center + cfg.channelWidthX / 2,
         -cfg.channelWidthY / 2,
         cfg.channelWidthY / 2,
-        gz - 0.1,
-        gz + gt + 0.1
+        -0.1,
+        cfg.guidePlateThickness + 0.1
       ));
     }
-    return rectilinearMesh(positiveBoxes, subtractBoxes, 'open-frame-housing-with-guide-channels');
+    return rectilinearMesh(positiveBoxes, subtractBoxes, 'flat-printed-drop-in-guide-plate');
   }
 
   function buildCrankHandleMesh(cfg) {
     const hubHalf = cfg.crankHubHalfWidth;
     const socketHalf = cfg.crankSocketWidth / 2;
-    const armX0 = 2;
-    const armX1 = armX0 + cfg.crankArmThicknessX;
+    const length = cfg.crankAxialLength;
     const armY = cfg.crankArmWidthY / 2;
     const armZ1 = cfg.crankArmLength + 2;
     const gripY = cfg.crankGripWidthY / 2;
     const gripZ0 = armZ1 - 6;
     const gripZ1 = gripZ0 + cfg.crankGripHeightZ;
     const positiveBoxes = [
-      box(0, cfg.crankHubLength, -hubHalf, hubHalf, -hubHalf, hubHalf),
-      box(armX0, armX1, -armY, armY, hubHalf - 3, armZ1),
-      box(armX1 - 2, armX1 - 2 + cfg.crankGripLength, -gripY, gripY, gripZ0, gripZ1)
+      box(0, length, -hubHalf, hubHalf, -hubHalf, hubHalf),
+      box(0, length, -armY, armY, hubHalf - 3, armZ1),
+      box(0, length, -gripY, gripY, gripZ0, gripZ1)
     ];
     const subtractBoxes = [
-      box(-0.1, cfg.crankHubLength + 0.1, -socketHalf, socketHalf, -socketHalf, socketHalf)
+      box(-0.1, length + 0.1, -socketHalf, socketHalf, -socketHalf, socketHalf)
     ];
-    return rectilinearMesh(positiveBoxes, subtractBoxes, 'square-socket-crank-handle');
+    return rectilinearMesh(positiveBoxes, subtractBoxes, 'flat-plate-square-socket-crank-handle');
+  }
+
+  function cloneWithPositions(mesh, positions, kind) {
+    return {
+      kind: kind || mesh.kind,
+      positions,
+      faces: mesh.faces.slice(),
+      vertexCount: positions.length / 3,
+      triangleCount: mesh.triangleCount,
+      volume: mesh.volume
+    };
+  }
+
+  function axialXPrintMesh(mesh, xMin, kind) {
+    const positions = [];
+    for (let i = 0; i < mesh.positions.length; i += 3) {
+      positions.push(mesh.positions[i + 1], mesh.positions[i + 2], mesh.positions[i] - xMin);
+    }
+    return cloneWithPositions(mesh, positions, kind || mesh.kind + '-print-oriented');
+  }
+
+  function printTransforms(cfg) {
+    return {
+      camshaft: { type: 'assembly-x-axis-is-print-z', xMin: -cfg.shaftLength / 2, note: ' flange end is the print bed; the square drive end is the top cap' },
+      followerRod: { type: 'assembly-x-axis-is-print-z', xMin: -cfg.followerThicknessX / 2, note: 'one flat side of the plate is the print bed' },
+      housingFrame: { type: 'identity', note: 'printed upright on the base plate' },
+      guidePlate: { type: 'identity', assemblyDz: cfg.guidePlateZ, note: 'printed flat and lifted onto the housing guide posts' },
+      crankHandle: { type: 'assembly-x-axis-is-print-z', xMin: 0, note: 'the crank plate side is the print bed and the socket is a vertical through-hole' }
+    };
+  }
+
+  function inversePrintPoint(name, point, cfg) {
+    const spec = printTransforms(cfg)[name];
+    if (!spec || spec.type === 'identity') return point.slice();
+    return [point[2] + spec.xMin, point[0], point[1]];
+  }
+
+  function inversePrintMesh(name, mesh, cfg) {
+    const positions = [];
+    for (let i = 0; i < mesh.positions.length; i += 3) {
+      const p = inversePrintPoint(name, [mesh.positions[i], mesh.positions[i + 1], mesh.positions[i + 2]], cfg);
+      positions.push(p[0], p[1], p[2]);
+    }
+    return cloneWithPositions(mesh, positions, mesh.kind + '-assembly-local');
   }
 
   function bounds(mesh) {
@@ -284,12 +369,24 @@
     return out;
   }
 
-  function buildAll(cfg) {
+  function buildAllAssemblyLocal(cfg) {
     return {
       camshaft: buildCamshaftMesh(cfg),
       followerRod: buildFollowerRodMesh(cfg),
       housingFrame: buildHousingFrameMesh(cfg),
+      guidePlate: buildGuidePlateMesh(cfg),
       crankHandle: buildCrankHandleMesh(cfg)
+    };
+  }
+
+  function buildAll(cfg) {
+    const local = buildAllAssemblyLocal(cfg);
+    return {
+      camshaft: axialXPrintMesh(local.camshaft, -cfg.shaftLength / 2, 'print-ready-vertical-camshaft'),
+      followerRod: axialXPrintMesh(local.followerRod, -cfg.followerThicknessX / 2, 'print-ready-flat-plate-follower-rod'),
+      housingFrame: local.housingFrame,
+      guidePlate: local.guidePlate,
+      crankHandle: axialXPrintMesh(local.crankHandle, 0, 'print-ready-flat-plate-crank-handle')
     };
   }
 
@@ -299,8 +396,14 @@
     buildCamshaftMesh,
     buildFollowerRodMesh,
     buildHousingFrameMesh,
+    buildGuidePlateMesh,
     buildCrankHandleMesh,
+    buildAllAssemblyLocal,
     buildAll,
+    axialXPrintMesh,
+    inversePrintMesh,
+    inversePrintPoint,
+    printTransforms,
     bounds
   };
 });

@@ -208,12 +208,13 @@ The generator rejects configurations that violate these computational constraint
 
 ## Step 6: Inspect the kit architecture
 
-The digital kit contains four printable-part concepts:
+The digital kit contains five printable-part concepts:
 
 1. **Camshaft** — a continuous shaft with eccentric circular cam stages, phase-shifted in the CAD model, plus a square drive end.
-2. **Follower rod** — a vertical slotted rod with a flat bottom contact foot and a wider top paddle. One rod is generated as the reusable STL; the default sculpture concept uses eight.
-3. **Open-frame housing** — a base, end walls, lower side rails, open sides, a slotted guide plate, and open-top bearing notches.
-4. **Crank handle** — a blocky orthogonal crank with a square socket and integral grip.
+2. **Follower rod** — a flat-plate slotted rod with a flat bottom contact foot and a wider top paddle, printed on its side. One rod is generated as the reusable STL; the default sculpture concept uses eight.
+3. **Open-frame housing** — a base, end walls, lower side rails, open sides, four guide posts and pegs, and open-top bearing notches.
+4. **Guide plate** — a removable flat-printed plate with follower channels and clearance holes for the housing pegs.
+5. **Crank handle** — a flat-plate crank with a square through socket and integral grip profile, printed on its side.
 
 The open frame keeps the mechanism visually legible. The guide channels are rectangular computational clearances around the follower stems. The bearing notches are open at the top so the shaft can be lowered into place in the CAD assembly concept.
 
@@ -229,8 +230,8 @@ The project includes two independent geometry representations:
 The JavaScript representation is intentionally disclosed:
 
 - the camshaft is lofted through stations whose cross-sections are circular or square;
-- follower, housing, and crank shapes are axis-aligned rectilinear solids;
-- the orthogonal style makes exact cell topology validation robust; and
+- follower, housing, guide-plate, and crank shapes are axis-aligned rectilinear solids;
+- print orientation is part of the parametric generator rather than a post-export byte edit; and
 - the representations share design parameters and intent but are not asserted to be byte-identical or geometrically identical.
 
 This distinction matters because validation evidence applies to the generated STL meshes, not automatically to every possible render or export path.
@@ -257,6 +258,7 @@ Generated artifacts include:
 - `followerRod-*.stl`
 - `housingFrame-*.stl`
 - `crankHandle-*.stl`
+- `guidePlate-*.stl`
 - `follower-rod-*.svg`
 - `guide-plate-*.svg`
 - `crank-template-*.svg`
@@ -273,8 +275,11 @@ The JavaScript generator checks each exported STL mesh for:
 - no boundary edges;
 - no non-manifold edge multiplicity;
 - no non-manifold vertex links;
-- one connected triangle component; and
-- positive signed volume.
+- one connected triangle component;
+- positive signed volume;
+- z minimum zero with positive planar bed contact;
+- zero mm² of downward faces steeper than 45 degrees above z = 0.25 mm; and
+- zero positive-volume inter-part collisions in a 24-pose assembly rotation sweep.
 
 These are mesh facts. They do not establish physical printability on any particular printer, nor do they establish strength, safety, fit, or motion quality.
 

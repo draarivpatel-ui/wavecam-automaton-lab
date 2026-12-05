@@ -1,7 +1,7 @@
 // WaveCamAutomatonLab — parametric traveling-wave camshaft kinetic sculpture kit
 // CAD/software model only. No external OpenSCAD libraries are required.
 
-part = "assembly"; // assembly, camshaft, follower, housing, crank
+part = "assembly"; // assembly, camshaft, follower, housing, guideplate, crank
 stage_count = 8;
 phase_shift_deg = 360 / stage_count;
 stage_pitch = 15;
@@ -9,10 +9,10 @@ cam_eccentricity = 4;
 cam_radius = 15;
 cam_thickness = 7;
 shaft_radius = 4;
-shaft_end_extension = 14;
+shaft_end_extension = 12;
 square_drive_length = 12;
 square_drive_size = 5.2;
-end_clearance_x = 8;
+end_clearance_x = 18;
 housing_wall = 3;
 housing_depth = 70;
 base_thickness = 4;
@@ -20,10 +20,10 @@ shaft_axis_z = 27;
 end_wall_height = 62;
 guide_plate_z = 54;
 guide_plate_thickness = 4;
-guide_plate_depth = 30;
+guide_plate_depth = 54;
 follower_thickness_x = 5;
 follower_stem_width_y = 8;
-follower_foot_width_x = 9;
+follower_foot_width_x = 5;
 follower_foot_width_y = 14;
 follower_foot_height = 5;
 follower_height = 60;
@@ -105,17 +105,15 @@ module housing() {
       bx(xi, xo, -yo, yo, 0, end_wall_height);
       bx(-xi - overlap, xi + overlap, yo - housing_wall, yo, base_thickness, 14);
       bx(-xi - overlap, xi + overlap, -yo, -yo + housing_wall, base_thickness, 14);
-      bx(-xi - overlap, xi + overlap, -gd, gd, guide_plate_z, guide_plate_z + guide_plate_thickness);
-      bx(-xi - overlap, xi + overlap, gd - 3, gd, guide_plate_z - 4, guide_plate_z + guide_plate_thickness);
-      bx(-xi - overlap, xi + overlap, -gd, -gd + 3, guide_plate_z - 4, guide_plate_z + guide_plate_thickness);
+      for (sx = [-1, 1]) for (sy = [-1, 1]) {
+        px = sx * (inner_x / 2 - 8);
+        py = sy * (guide_plate_depth / 2 - 5);
+        bx(px - 2, px + 2, py - 2, py + 2, base_thickness, guide_plate_z);
+        bx(px - 1.5, px + 1.5, py - 1.5, py + 1.5, guide_plate_z, guide_plate_z + 3);
+      }
     }
     bx(-xo - 0.1, -xi + 0.1, -bearing_notch_half, bearing_notch_half, bearing_notch_bottom, end_wall_height + 0.1);
     bx(xi - 0.1, xo + 0.1, -bearing_notch_half, bearing_notch_half, bearing_notch_bottom, end_wall_height + 0.1);
-    for (k = [0:stage_count - 1]) {
-      bx(stage_x(k) - channel_width_x / 2, stage_x(k) + channel_width_x / 2,
-         -channel_width_y / 2, channel_width_y / 2,
-         guide_plate_z - 0.1, guide_plate_z + guide_plate_thickness + 0.1);
-    }
   }
 }
 
@@ -131,16 +129,30 @@ module crank() {
   gz1 = gz0 + crank_grip_height_z;
   difference() {
     union() {
-      bx(0, crank_hub_length, -hh, hh, -hh, hh);
-      bx(ax0, ax1, -ay, ay, hh - 3, az1);
-      bx(ax1 - 2, ax1 - 2 + crank_grip_length, -gy, gy, gz0, gz1);
+      bx(0, crank_arm_thickness_x + crank_grip_length, -hh, hh, -hh, hh);
+      bx(0, crank_arm_thickness_x + crank_grip_length, -ay, ay, hh - 3, az1);
+      bx(0, crank_arm_thickness_x + crank_grip_length, -gy, gy, gz0, gz1);
     }
-    bx(-0.1, crank_hub_length + 0.1, -sh, sh, -sh, sh);
+    bx(-0.1, crank_arm_thickness_x + crank_grip_length + 0.1, -sh, sh, -sh, sh);
+  }
+}
+
+module guideplate() {
+  hx = (inner_x - 2 * fdm_clearance) / 2;
+  hd = guide_plate_depth / 2;
+  difference() {
+    bx(-hx, hx, -hd, hd, 0, guide_plate_thickness);
+    for (k = [0:stage_count - 1]) {
+      bx(stage_x(k) - channel_width_x / 2, stage_x(k) + channel_width_x / 2,
+         -channel_width_y / 2, channel_width_y / 2,
+         -0.1, guide_plate_thickness + 0.1);
+    }
   }
 }
 
 module assembly() {
   color([0.72, 0.78, 0.86]) housing();
+  color([0.55, 0.62, 0.72]) translate([0, 0, guide_plate_z]) guideplate();
   color([0.9, 0.38, 0.16]) translate([0, 0, shaft_axis_z]) rotate([omega_deg, 0, 0]) camshaft();
   for (k = [0:stage_count - 1]) {
     color([0.15 + 0.08 * k, 0.42, 0.86])
@@ -153,5 +165,6 @@ module assembly() {
 if (part == "camshaft") camshaft();
 else if (part == "follower") follower();
 else if (part == "housing") housing();
+else if (part == "guideplate") guideplate();
 else if (part == "crank") crank();
 else assembly();

@@ -7,5 +7,7 @@ module.exports = {
   modelMesh: require('./modelMesh'),
   stl: require('./stl'),
   svg: require('./svg'),
-  canonicalJson: require('./canonicalJson')
+  canonicalJson: require('./canonicalJson'),
+  printAudit: require('./printAudit'),
+  assemblyAudit: require('./assemblyAudit')
 };

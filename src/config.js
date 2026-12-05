@@ -11,11 +11,14 @@
     camEccentricity: 4,
     camRadius: 15,
     camThickness: 7,
+    camNeckRadius: 14,
+    camEndFlangeRadius: 13,
+    camEndFlangeThickness: 3,
     shaftRadius: 4,
-    shaftEndExtension: 14,
+    shaftEndExtension: 12,
     squareDriveLength: 12,
     squareDriveSize: 5.2,
-    endClearanceX: 8,
+    endClearanceX: 18,
     housingWall: 3,
     housingDepth: 70,
     baseThickness: 4,
@@ -23,10 +26,15 @@
     endWallHeight: 62,
     guidePlateZ: 54,
     guidePlateThickness: 4,
-    guidePlateDepth: 30,
+    guidePlateDepth: 54,
+    guidePostWidthX: 4,
+    guidePostWidthY: 4,
+    guidePostEndInset: 6,
+    guidePegSize: 3,
+    guidePegHeight: 3,
     followerThicknessX: 5,
     followerStemWidthY: 8,
-    followerFootWidthX: 9,
+    followerFootWidthX: 5,
     followerFootWidthY: 14,
     followerFootHeight: 5,
     followerHeight: 60,
@@ -73,12 +81,18 @@
     cfg.channelWidthY = cfg.followerStemWidthY + 2 * cfg.fdmClearance;
     cfg.bearingNotchWidth = 2 * (cfg.shaftRadius + cfg.fdmClearance);
     cfg.crankSocketWidth = cfg.squareDriveSize + 2 * cfg.fdmClearance;
+    cfg.crankAxialLength = cfg.crankArmThicknessX + cfg.crankGripLength;
     cfg.camEmbedment = cfg.camRadius - cfg.shaftRadius - cfg.camEccentricity;
     cfg.guideWebX = cfg.stageCount > 1 ? cfg.stagePitch - cfg.channelWidthX : Infinity;
     cfg.guideSideWallY = (cfg.guidePlateDepth - cfg.channelWidthY) / 2;
     cfg.followerSlotSideWall = (cfg.followerStemWidthY - cfg.followerSlotWidthY) / 2;
     cfg.crankSocketWall = cfg.crankHubHalfWidth - cfg.crankSocketWidth / 2;
     cfg.footToGuideClearance = cfg.guidePlateZ - (cfg.shaftAxisZ + cfg.camRadius + cfg.camEccentricity + cfg.followerFootHeight);
+    cfg.guidePlateWidthX = cfg.innerX - 2 * cfg.fdmClearance;
+    cfg.guidePostX = cfg.innerX / 2 - cfg.guidePostWidthX / 2 - cfg.guidePostEndInset;
+    cfg.guidePostY = cfg.guidePlateDepth / 2 - cfg.guidePostWidthY / 2 - 3;
+    cfg.guidePegHoleWidth = cfg.guidePegSize + 2 * cfg.fdmClearance;
+    cfg.guidePostToFootY = (cfg.guidePostY - cfg.guidePostWidthY / 2) - cfg.followerFootWidthY / 2;
     cfg.crankSweepRadius = Math.max(
       Math.SQRT2 * cfg.crankHubHalfWidth,
       Math.hypot(cfg.crankArmLength + 2, cfg.crankArmWidthY / 2),
@@ -113,6 +127,15 @@
     if (!(cfg.guideSideWallY >= cfg.structuralWall)) throw new Error('guide-channel y side walls are below the structural minimum');
     if (!(cfg.followerSlotSideWall >= cfg.structuralWall)) throw new Error('follower slot side walls are below the structural minimum');
     if (!(cfg.crankSocketWall >= cfg.structuralWall)) throw new Error('crank socket walls are below the structural minimum');
+    if (!(Math.abs(cfg.followerFootWidthX - cfg.followerThicknessX) < 1e-9)) throw new Error('flat-plate follower foot width x must equal follower thickness x');
+    if (!(cfg.camNeckRadius < cfg.camRadius && cfg.camNeckRadius > cfg.shaftRadius)) throw new Error('cam neck radius must lie between shaft radius and cam radius');
+    if (!(cfg.camEndFlangeRadius > cfg.shaftRadius && cfg.camEndFlangeRadius < cfg.camRadius)) throw new Error('cam end flange radius must lie between shaft radius and cam radius');
+    if (!(cfg.camEndFlangeThickness >= cfg.structuralWall)) throw new Error('cam end flange thickness is below the structural minimum');
+    if (!(cfg.crankAxialLength >= cfg.crankHubLength)) throw new Error('crank axial length must cover the socket hub length');
+    if (!(cfg.guidePostWidthX >= cfg.structuralWall && cfg.guidePostWidthY >= cfg.structuralWall)) throw new Error('guide post cross-section is below the structural minimum');
+    if (!(cfg.guidePegSize >= cfg.structuralWall && cfg.guidePegHeight >= cfg.structuralWall)) throw new Error('guide peg dimensions are below the structural minimum');
+    if (!(cfg.guidePostToFootY >= cfg.fdmClearance)) throw new Error('guide posts violate the moving follower-foot clearance envelope');
+    if (!(cfg.guidePostX - cfg.guidePostWidthX / 2 > Math.max(...cfg.stageCenters.map(Math.abs)) + cfg.followerFootWidthX / 2 + cfg.fdmClearance)) throw new Error('guide posts violate the moving follower-foot x clearance envelope');
     if (!(cfg.footToGuideClearance >= cfg.fdmClearance)) throw new Error('follower foot can violate the guide-plate clearance envelope');
     if (!(cfg.crankArmLength + cfg.crankGripHeightZ - 4 > 0)) throw new Error('crank grip radial extent must be positive');
     if (!(cfg.crankTabletopClearance >= cfg.tabletopClearance)) throw new Error('crank sweep violates the tabletop clearance envelope');
@@ -121,7 +144,6 @@
     if (!(cfg.followerFootWidthX < cfg.stagePitch)) throw new Error('follower feet must not overlap adjacent stages');
     if (!(cfg.channelWidthX < cfg.stagePitch)) throw new Error('guide channels overlap adjacent stages');
     if (!(cfg.housingX <= cfg.bedWidth && cfg.housingY <= cfg.bedDepth)) throw new Error('housing does not fit the configured bed envelope');
-    if (!(cfg.shaftLength <= cfg.bedWidth)) throw new Error('camshaft does not fit the configured bed envelope');
     const pressure = kinematics.pressureReport(cfg);
     if (!pressure.pass) throw new Error('conservative pressure-angle bound is not below 30 degrees');
     cfg.pressureReport = pressure;
@@ -152,7 +174,7 @@
       { name: 'crank tabletop sweep clearance', value: cfg.crankTabletopClearance, minimum: cfg.tabletopClearance, pass: cfg.crankTabletopClearance >= cfg.tabletopClearance },
       { name: 'housing bed width fit', value: cfg.housingX, maximum: cfg.bedWidth, pass: cfg.housingX <= cfg.bedWidth },
       { name: 'housing bed depth fit', value: cfg.housingY, maximum: cfg.bedDepth, pass: cfg.housingY <= cfg.bedDepth },
-      { name: 'camshaft bed length fit', value: cfg.shaftLength, maximum: cfg.bedWidth, pass: cfg.shaftLength <= cfg.bedWidth }
+      { name: 'guide post to moving foot clearance', value: cfg.guidePostToFootY, minimum: cfg.fdmClearance, pass: cfg.guidePostToFootY >= cfg.fdmClearance }
     ];
     return { pass: checks.every(c => c.pass), checks };
   }

@@ -26,7 +26,7 @@ function assertValidPart(name, part) {
 test('camshaft follower housing and crank meshes are watertight connected positive-volume manifolds', () => {
   const c = cfg();
   const parts = modelMesh.buildAll(c);
-  assert.deepEqual(Object.keys(parts), ['camshaft', 'followerRod', 'housingFrame', 'crankHandle']);
+  assert.deepEqual(Object.keys(parts), ['camshaft', 'followerRod', 'housingFrame', 'guidePlate', 'crankHandle']);
   for (const [name, part] of Object.entries(parts)) assertValidPart(name, part);
 });
 

@@ -63,19 +63,20 @@ The configuration is intentionally constrained. The generator rejects FDM cleara
 
 ## Outputs
 
-The generator writes four binary STL parts:
+The generator writes five binary STL parts, each already oriented for support-free printing:
 
-- `camshaft-*.stl` — one connected shaft with phase-shifted eccentric cams and a square drive end;
-- `followerRod-*.stl` — one slotted flat-face follower rod; print or fabricate one per stage if independently building;
-- `housingFrame-*.stl` — open-frame housing with guide channels, side openings, base, end walls, and bearing notches;
-- `crankHandle-*.stl` — orthogonal crank with a square socket and integral grip.
+- `camshaft-*.stl` — one continuous-neck, phase-shifted eccentric camshaft with a square drive end, printed vertically on its retaining-flange end;
+- `followerRod-*.stl` — one flat-plate slotted follower rod printed on its side; print or fabricate one per stage if independently building;
+- `housingFrame-*.stl` — support-free open frame with base, end walls, bearing notches, and four guide-plate posts and pegs;
+- `guidePlate-*.stl` — removable flat-printed guide plate with follower channels and peg clearance holes;
+- `crankHandle-*.stl` — flat-plate crank with a vertical through socket and integral grip profile.
 
 It also writes:
 
 - `follower-rod-*.svg`, `guide-plate-*.svg`, and `crank-template-*.svg` — deterministic vector reference templates;
 - `manifest-*.json` — canonically serialized parameters, kinematic bounds, clearance checks, bounding boxes, mesh statistics, and validation results. The committed manifest is regression-tested for byte-for-byte regeneration.
 
-Every STL mesh is checked for finite coordinates, no degenerate triangles, no boundary edges, no non-manifold edge multiplicity, no non-manifold vertex links, one connected component, and positive signed volume. Passing these computational checks is not a claim that a physical print or assembly succeeded.
+Every committed binary STL is parsed back from its exact bytes and checked for finite coordinates, one connected watertight manifold shell, zero boundary or non-manifold edges, zero degenerate triangles, positive volume, z minimum zero, positive planar bed contact, and zero mm² of downward faces steeper than 45 degrees above z = 0.25 mm. The assembly audit rotates the camshaft and crank through 24 poses while moving every follower on its exact lift curve and finds zero positive-volume inter-part collisions. Passing these computational checks is not a claim that a physical print or assembly succeeded.
 
 ## Interactive studio
 
@@ -102,7 +103,7 @@ scad/wavecam_automaton_lab.scad
 
 Set `part` to `assembly`, `camshaft`, `follower`, `housing`, or `crank`. The file uses no external OpenSCAD libraries.
 
-The JavaScript STL generator uses a disclosed ring-lofted camshaft representation and exact rectilinear occupancy booleans for the orthogonal follower, housing, and crank. The OpenSCAD assembly rotates the camshaft and crank by the same 20 degree display pose used to compute follower lift. OpenSCAD uses its own smooth cylinders and CAD booleans. The representations share parameters and intent but are independent computational representations.
+The JavaScript STL generator uses a disclosed ring-lofted continuous-neck camshaft representation, exact rectilinear occupancy booleans for the plate and frame parts, and documented print-to-assembly transforms. The OpenSCAD assembly rotates the camshaft and crank by the same 20 degree display pose used to compute follower lift. OpenSCAD uses its own smooth cylinders and CAD booleans. The representations share parameters and intent but are independent computational representations.
 
 ## Repository layout
 

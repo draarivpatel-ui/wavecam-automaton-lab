@@ -55,7 +55,7 @@ test('manufacturing limit violations are rejected before mesh generation', () =>
   assert.throws(() => cfg({ fdmClearance: 0.34 }), /0\.35/);
   assert.throws(() => cfg({ housingWall: 2.39 }), /housing wall|structural/);
   assert.throws(() => cfg({ stageCount: 10 }), /stageCount/);
-  assert.throws(() => cfg({ stagePitch: 18 }), /bed envelope|camshaft|housing/);
+  assert.throws(() => cfg({ stagePitch: 21 }), /bed envelope|camshaft|housing/);
   assert.throws(() => cfg({ followerSlotWidthY: 4 }), /follower slot side walls/);
 });
 

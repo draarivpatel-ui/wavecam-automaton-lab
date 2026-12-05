@@ -46,15 +46,31 @@ function main() {
   }
   const cfg = lab.config.normalizeConfig(args);
   const outDir = path.resolve(process.cwd(), args.out || 'dist');
-  fs.mkdirSync(outDir, { recursive: true });
 
   const parts = lab.modelMesh.buildAll(cfg);
   const validations = Object.keys(parts).map(name => partValidation(name, parts[name]));
+  const encoded = {};
+  const printability = {};
+  const printErrors = [];
+  for (const name of Object.keys(parts)) {
+    const bytes = bufferFromArrayBuffer(lab.stl.encodeBinarySTL(parts[name], 'wavecam-' + name));
+    encoded[name] = bytes;
+    const report = lab.printAudit.auditBinarySTL(bytes);
+    printability[name] = lab.printAudit.manifestAudit(report);
+    for (const row of lab.printAudit.printabilityViolations(report, name)) printErrors.push(row);
+  }
+  const assembly = lab.assemblyAudit.auditAssembly(cfg, parts, 24);
+  for (const conflict of assembly.conflicts) {
+    printErrors.push('assembly collision theta=' + conflict.theta.toFixed(6) + ' pair=' + conflict.pair + ' kind=' + conflict.kind);
+  }
+  if (printErrors.length) throw new Error('printability validation failed: ' + printErrors.join(' | '));
+
+  fs.mkdirSync(outDir, { recursive: true });
   const tag = 'n' + cfg.stageCount + '-e' + String(cfg.camEccentricity).replace('.', 'p') + '-p' + String(Math.round(cfg.phaseShift * 1e6) / 1e6).replace('.', 'p');
   const artifacts = {};
   for (const name of Object.keys(parts)) {
     const file = name + '-' + tag + '.stl';
-    fs.writeFileSync(path.join(outDir, file), bufferFromArrayBuffer(lab.stl.encodeBinarySTL(parts[name], 'wavecam-' + name)));
+    fs.writeFileSync(path.join(outDir, file), encoded[name]);
     artifacts[name + 'Stl'] = file;
   }
   const svgs = {
@@ -71,13 +87,21 @@ function main() {
   const manifest = {
     generator: 'wavecam automaton lab deterministic local generator',
     honesty: 'CAD/software artifact only; no physical fabrication, assembly, or contest submission is claimed',
+    printOrientation: 'Every STL is exported in its print orientation: planar bed contact at z=0 and zero downward faces steeper than 45 degrees above z=0.25 mm.',
     configuration: cfg,
     kinematics: lab.kinematics.kinematicReport(cfg),
     clearance,
     artifacts,
+    printTransforms: lab.modelMesh.printTransforms(cfg),
     validation: {
       parts: validations,
-      pass: clearance.pass && validations.every(v => v.pass)
+      printability,
+      assembly: {
+        posesChecked: assembly.posesChecked,
+        trianglePairsTested: assembly.trianglePairsTested,
+        conflicts: assembly.conflicts
+      },
+      pass: clearance.pass && validations.every(v => v.pass) && assembly.conflicts.length === 0
     }
   };
   const manifestFile = 'manifest-' + tag + '.json';
@@ -86,13 +110,11 @@ function main() {
 
   console.log('Wrote artifacts to ' + outDir);
   for (const v of validations) {
-    console.log(v.name + ' triangles=' + parts[v.name].triangleCount + ' volume=' + v.stats.volume.toFixed(4) + ' mm^3 valid=' + v.pass);
+    const p = printability[v.name];
+    console.log(v.name + ' triangles=' + parts[v.name].triangleCount + ' volume=' + v.stats.volume.toFixed(4) + ' mm^3 valid=' + v.pass + ' zmin=' + p.zmin + ' over45=' + p.over45AreaMm2 + ' mm^2');
   }
-  console.log('pressure angle max=' + cfg.pressureReport.conservativeDegrees.toFixed(6) + ' deg; clearance checks pass=' + clearance.pass);
-  if (!manifest.validation.pass) {
-    for (const v of validations) for (const err of v.errors) console.error(v.name + ': ' + err);
-    process.exitCode = 2;
-  }
+  console.log('assembly poses=' + assembly.posesChecked + ' conflicts=' + assembly.conflicts.length + '; pressure angle max=' + cfg.pressureReport.conservativeDegrees.toFixed(6) + ' deg; clearance checks pass=' + clearance.pass);
+  if (!manifest.validation.pass) process.exitCode = 2;
 }
 
 try {

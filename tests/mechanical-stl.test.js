@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { config, kinematics } = require('../src');
+const { config, kinematics, printAudit, assemblyAudit, modelMesh, stl } = require('../src');
 
 const root = path.resolve(__dirname, '..');
 
@@ -39,7 +39,9 @@ test('exported crank STL stays above the tabletop plane through a full rotation'
     const angle = step * 0.5 * Math.PI / 180;
     const c = Math.cos(angle);
     const s = Math.sin(angle);
-    for (const [, y, z] of vertices) {
+    for (const printVertex of vertices) {
+      const y = printVertex[0];
+      const z = printVertex[1];
       const rotatedZ = y * s + z * c + cfg.shaftAxisZ;
       if (rotatedZ < minimumZ) {
         minimumZ = rotatedZ;
@@ -116,3 +118,46 @@ test('committed dist artifacts regenerate byte-for-byte including the canonical 
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('committed binary STLs are print-ready single watertight shells with zero over-45 area', () => {
+  const files = fs.readdirSync(path.join(root, 'dist')).filter(file => file.endsWith('.stl')).sort();
+  assert.deepEqual(files, [
+    'camshaft-n8-e4-p0p785398.stl',
+    'crankHandle-n8-e4-p0p785398.stl',
+    'followerRod-n8-e4-p0p785398.stl',
+    'guidePlate-n8-e4-p0p785398.stl',
+    'housingFrame-n8-e4-p0p785398.stl'
+  ]);
+  for (const file of files) {
+    const report = printAudit.auditBinarySTL(fs.readFileSync(path.join(root, 'dist', file)));
+    assert.deepEqual(printAudit.printabilityViolations(report, file), []);
+    assert.equal(report.shells, 1, file + ' shell count');
+    assert.equal(report.boundaryEdges, 0, file + ' boundary edges');
+    assert.equal(report.nonManifoldEdges, 0, file + ' non-manifold edges');
+    assert.equal(report.degenerateTriangles, 0, file + ' degenerate triangles');
+    assert.equal(report.zmin, 0, file + ' z minimum');
+    assert.ok(report.bedContactAreaMm2 > 0, file + ' planar bed contact');
+    assert.equal(report.overhang.over45AreaMm2, 0, file + ' over-45 area');
+  }
+});
+
+test('documented assembly rotation sweep has zero positive-volume inter-part collisions', () => {
+  const cfg = config.normalizeConfig();
+  const parts = modelMesh.buildAll(cfg);
+  const result = assemblyAudit.auditAssembly(cfg, parts, 24);
+  assert.equal(result.posesChecked, 24);
+  assert.ok(result.trianglePairsTested > 50000, 'collision audit inspected substantial triangle candidates');
+  assert.deepEqual(result.conflicts, []);
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'dist', 'manifest-n8-e4-p0p785398.json'), 'utf8'));
+  assert.equal(manifest.validation.assembly.posesChecked, 24);
+  assert.deepEqual(manifest.validation.assembly.conflicts, []);
+});
+
+test('binary STL round trip preserves the printability evidence encoded in committed artifacts', () => {
+  const cfg = config.normalizeConfig();
+  for (const [name, mesh] of Object.entries(modelMesh.buildAll(cfg))) {
+    const report = printAudit.auditBinarySTL(Buffer.from(new Uint8Array(stl.encodeBinarySTL(mesh, 'wavecam-' + name))));
+    assert.deepEqual(printAudit.printabilityViolations(report, name), []);
+  }
+});
+

@@ -5,6 +5,7 @@
     "crankSvg": "crank-template-n8-e4-p0p785398.svg",
     "followerRodStl": "followerRod-n8-e4-p0p785398.stl",
     "followerSvg": "follower-rod-n8-e4-p0p785398.svg",
+    "guidePlateStl": "guidePlate-n8-e4-p0p785398.stl",
     "guidePlateSvg": "guide-plate-n8-e4-p0p785398.svg",
     "housingFrameStl": "housingFrame-n8-e4-p0p785398.stl"
   },
@@ -50,7 +51,7 @@
         "minimum": 2.4,
         "name": "guide y side wall",
         "pass": true,
-        "value": 10.6
+        "value": 22.6
       },
       {
         "minimum": 2.4,
@@ -80,7 +81,7 @@
         "maximum": 180,
         "name": "housing bed width fit",
         "pass": true,
-        "value": 134
+        "value": 154
       },
       {
         "maximum": 180,
@@ -89,10 +90,10 @@
         "value": 70
       },
       {
-        "maximum": 180,
-        "name": "camshaft bed length fit",
+        "minimum": 0.4,
+        "name": "guide post to moving foot clearance",
         "pass": true,
-        "value": 162
+        "value": 13
       }
     ],
     "pass": true
@@ -104,6 +105,9 @@
     "bedWidth": 180,
     "camEccentricity": 4,
     "camEmbedment": 7,
+    "camEndFlangeRadius": 13,
+    "camEndFlangeThickness": 3,
+    "camNeckRadius": 14,
     "camRadius": 15,
     "camSpanX": 112,
     "camThickness": 7,
@@ -112,6 +116,7 @@
     "crankArmLength": 18,
     "crankArmThicknessX": 6,
     "crankArmWidthY": 8,
+    "crankAxialLength": 30,
     "crankGripHeightZ": 8,
     "crankGripLength": 24,
     "crankGripWidthY": 10,
@@ -121,11 +126,11 @@
     "crankSocketWidth": 6,
     "crankSweepRadius": 22.561028345357,
     "crankTabletopClearance": 4.43897165464305,
-    "endClearanceX": 8,
+    "endClearanceX": 18,
     "endWallHeight": 62,
     "fdmClearance": 0.4,
     "followerFootHeight": 5,
-    "followerFootWidthX": 9,
+    "followerFootWidthX": 5,
     "followerFootWidthY": 14,
     "followerHeight": 60,
     "followerSlotBottomZ": 12,
@@ -137,17 +142,27 @@
     "followerTopHeight": 8,
     "followerTopWidthY": 14,
     "footToGuideClearance": 3,
-    "guidePlateDepth": 30,
+    "guidePegHeight": 3,
+    "guidePegHoleWidth": 3.8,
+    "guidePegSize": 3,
+    "guidePlateDepth": 54,
     "guidePlateThickness": 4,
+    "guidePlateWidthX": 147.2,
     "guidePlateZ": 54,
-    "guideSideWallY": 10.6,
+    "guidePostEndInset": 6,
+    "guidePostToFootY": 13,
+    "guidePostWidthX": 4,
+    "guidePostWidthY": 4,
+    "guidePostX": 66,
+    "guidePostY": 22,
+    "guideSideWallY": 22.6,
     "guideWebX": 9.2,
     "housingDepth": 70,
     "housingWall": 3,
-    "housingX": 134,
+    "housingX": 154,
     "housingY": 70,
     "housingZ": 62,
-    "innerX": 128,
+    "innerX": 148,
     "meshSegments": 64,
     "omega": 1,
     "phaseShift": 0.785398163397448,
@@ -164,8 +179,8 @@
       "sampledTheta": 3.41211868764891
     },
     "shaftAxisZ": 27,
-    "shaftEndExtension": 14,
-    "shaftLength": 162,
+    "shaftEndExtension": 12,
+    "shaftLength": 178,
     "shaftRadius": 4,
     "squareDriveLength": 12,
     "squareDriveSize": 5.2,
@@ -210,19 +225,51 @@
     },
     "waveNumberRadPerMM": 0.0523598775598299
   },
+  "printOrientation": "Every STL is exported in its print orientation: planar bed contact at z=0 and zero downward faces steeper than 45 degrees above z=0.25 mm.",
+  "printTransforms": {
+    "camshaft": {
+      "note": " flange end is the print bed; the square drive end is the top cap",
+      "type": "assembly-x-axis-is-print-z",
+      "xMin": -89
+    },
+    "crankHandle": {
+      "note": "the crank plate side is the print bed and the socket is a vertical through-hole",
+      "type": "assembly-x-axis-is-print-z",
+      "xMin": 0
+    },
+    "followerRod": {
+      "note": "one flat side of the plate is the print bed",
+      "type": "assembly-x-axis-is-print-z",
+      "xMin": -2.5
+    },
+    "guidePlate": {
+      "assemblyDz": 54,
+      "note": "printed flat and lifted onto the housing guide posts",
+      "type": "identity"
+    },
+    "housingFrame": {
+      "note": "printed upright on the base plate",
+      "type": "identity"
+    }
+  },
   "validation": {
+    "assembly": {
+      "conflicts": [],
+      "posesChecked": 24,
+      "trianglePairsTested": 94422
+    },
     "parts": [
       {
         "bounds": {
-          "maxX": 81,
+          "maxX": 19,
           "maxY": 19,
-          "maxZ": 19,
-          "minX": -81,
+          "maxZ": 178,
+          "minX": -19,
           "minY": -19,
-          "minZ": -19,
-          "sizeX": 162,
+          "minZ": 0,
+          "sizeX": 38,
           "sizeY": 38,
-          "sizeZ": 38
+          "sizeZ": 178
         },
         "errors": [],
         "name": "camshaft",
@@ -230,27 +277,27 @@
         "stats": {
           "boundaryEdges": 0,
           "connectedComponents": 1,
-          "edges": 6912,
+          "edges": 5952,
           "nonmanifoldEdges": 0,
           "nonmanifoldVertices": 0,
           "orientationMismatches": 0,
-          "triangles": 4608,
-          "vertices": 2306,
-          "volume": 44562.3599106598
+          "triangles": 3968,
+          "vertices": 1986,
+          "volume": 85700.2843964969
         },
         "warnings": []
       },
       {
         "bounds": {
-          "maxX": 4.5,
-          "maxY": 7,
-          "maxZ": 60,
-          "minX": -4.5,
-          "minY": -7,
+          "maxX": 7,
+          "maxY": 60,
+          "maxZ": 5,
+          "minX": -7,
+          "minY": 0,
           "minZ": 0,
-          "sizeX": 9,
-          "sizeY": 14,
-          "sizeZ": 60
+          "sizeX": 14,
+          "sizeY": 60,
+          "sizeZ": 5
         },
         "errors": [],
         "name": "followerRod",
@@ -258,25 +305,25 @@
         "stats": {
           "boundaryEdges": 0,
           "connectedComponents": 1,
-          "edges": 432,
+          "edges": 264,
           "nonmanifoldEdges": 0,
           "nonmanifoldVertices": 0,
           "orientationMismatches": 0,
-          "triangles": 288,
-          "vertices": 144,
-          "volume": 2620
+          "triangles": 176,
+          "vertices": 88,
+          "volume": 2340
         },
         "warnings": []
       },
       {
         "bounds": {
-          "maxX": 67,
+          "maxX": 77,
           "maxY": 35,
           "maxZ": 62,
-          "minX": -67,
+          "minX": -77,
           "minY": -35,
           "minZ": 0,
-          "sizeX": 134,
+          "sizeX": 154,
           "sizeY": 70,
           "sizeZ": 62
         },
@@ -286,27 +333,55 @@
         "stats": {
           "boundaryEdges": 0,
           "connectedComponents": 1,
-          "edges": 3924,
+          "edges": 2874,
           "nonmanifoldEdges": 0,
           "nonmanifoldVertices": 0,
           "orientationMismatches": 0,
-          "triangles": 2616,
-          "vertices": 1288,
-          "volume": 84292.4799999997
+          "triangles": 1916,
+          "vertices": 960,
+          "volume": 77608.8000000001
         },
         "warnings": []
       },
       {
         "bounds": {
-          "maxX": 30,
-          "maxY": 9,
-          "maxZ": 22,
-          "minX": 0,
+          "maxX": 73.6,
+          "maxY": 27,
+          "maxZ": 4,
+          "minX": -73.6,
+          "minY": -27,
+          "minZ": 0,
+          "sizeX": 147.2,
+          "sizeY": 54,
+          "sizeZ": 4
+        },
+        "errors": [],
+        "name": "guidePlate",
+        "pass": true,
+        "stats": {
+          "boundaryEdges": 0,
+          "connectedComponents": 1,
+          "edges": 1122,
+          "nonmanifoldEdges": 0,
+          "nonmanifoldVertices": 0,
+          "orientationMismatches": 0,
+          "triangles": 748,
+          "vertices": 352,
+          "volume": 29930.88
+        },
+        "warnings": []
+      },
+      {
+        "bounds": {
+          "maxX": 9,
+          "maxY": 22,
+          "maxZ": 30,
+          "minX": -9,
           "minY": -9,
-          "minZ": -9,
-          "sizeX": 30,
-          "sizeY": 18,
-          "sizeZ": 31
+          "minZ": 0,
+          "sizeX": 18,
+          "sizeY": 31,
+          "sizeZ": 30
         },
         "errors": [],
         "name": "crankHandle",
@@ -314,17 +389,84 @@
         "stats": {
           "boundaryEdges": 0,
           "connectedComponents": 1,
-          "edges": 720,
+          "edges": 348,
           "nonmanifoldEdges": 0,
           "nonmanifoldVertices": 0,
           "orientationMismatches": 0,
-          "triangles": 480,
-          "vertices": 240,
-          "volume": 5808
+          "triangles": 232,
+          "vertices": 116,
+          "volume": 12240
         },
         "warnings": []
       }
     ],
-    "pass": true
+    "pass": true,
+    "printability": {
+      "camshaft": {
+        "bedContactAreaMm2": 530.076706,
+        "boundaryEdges": 0,
+        "degenerateTriangles": 0,
+        "duplicateTriangles": 0,
+        "maxDownwardAngleDeg": 39.771612,
+        "nonManifoldEdges": 0,
+        "orientationMismatchEdges": 0,
+        "over45AreaMm2": 0,
+        "over45Triangles": 0,
+        "shells": 1,
+        "zmin": 0
+      },
+      "crankHandle": {
+        "bedContactAreaMm2": 408,
+        "boundaryEdges": 0,
+        "degenerateTriangles": 0,
+        "duplicateTriangles": 0,
+        "maxDownwardAngleDeg": 0,
+        "nonManifoldEdges": 0,
+        "orientationMismatchEdges": 0,
+        "over45AreaMm2": 0,
+        "over45Triangles": 0,
+        "shells": 1,
+        "zmin": 0
+      },
+      "followerRod": {
+        "bedContactAreaMm2": 468,
+        "boundaryEdges": 0,
+        "degenerateTriangles": 0,
+        "duplicateTriangles": 0,
+        "maxDownwardAngleDeg": 0,
+        "nonManifoldEdges": 0,
+        "orientationMismatchEdges": 0,
+        "over45AreaMm2": 0,
+        "over45Triangles": 0,
+        "shells": 1,
+        "zmin": 0
+      },
+      "guidePlate": {
+        "bedContactAreaMm2": 7482.719703,
+        "boundaryEdges": 0,
+        "degenerateTriangles": 0,
+        "duplicateTriangles": 0,
+        "maxDownwardAngleDeg": 0,
+        "nonManifoldEdges": 0,
+        "orientationMismatchEdges": 0,
+        "over45AreaMm2": 0,
+        "over45Triangles": 0,
+        "shells": 1,
+        "zmin": 0
+      },
+      "housingFrame": {
+        "bedContactAreaMm2": 10780,
+        "boundaryEdges": 0,
+        "degenerateTriangles": 0,
+        "duplicateTriangles": 0,
+        "maxDownwardAngleDeg": 0,
+        "nonManifoldEdges": 0,
+        "orientationMismatchEdges": 0,
+        "over45AreaMm2": 0,
+        "over45Triangles": 0,
+        "shells": 1,
+        "zmin": 0
+      }
+    }
   }
 }
